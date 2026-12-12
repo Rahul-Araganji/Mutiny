@@ -2,3 +2,8 @@
 *.py text eol=lf
 *.cbl text eol=lf
 *.cpy text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.txt text eol=lf
+.env.example text eol=lf
