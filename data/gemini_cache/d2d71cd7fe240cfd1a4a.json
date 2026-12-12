@@ -1,0 +1,225 @@
+{
+ "request_id": "d2d71cd7fe240cfd1a4a",
+ "purpose": "blind:1",
+ "model": "gemini-4-hydrogen",
+ "model_version": "gemini-4-hydrogen",
+ "temperature": 0.4,
+ "text": "{\"scenarios\":[{\"id\":\"multi-card-order-and-refund-limit\",\"title\":\"Multiple cards on one account, out-of-order timestamps, same-batch TCATBALF create-then-rewrite, and negative refund increasing projected cycle balance\",\"rationale\":\"Exposes rewrites that sort DALYTRAN by timestamp or tran_id, cache ACCTFILE/TCATBALF without write-through across cards sharing an account, fail to REWRITE a TCATBALF record created earlier in the same batch, or invert the sign of ACCT-CURR-CYC-DEBIT by treating a negative refund as freeing credit limit.\",\"business_rule\":\"Transactions must be processed strictly in sequential DALYTRAN order against live shared account and category balances, where negative amounts increase the magnitude of ACCT-CURR-CYC-DEBIT and therefore increase WS-TEMP-BAL.\",\"accounts\":[{\"acct_id\":20000000001,\"active\":\"Y\",\"curr_bal\":\"200.00\",\"credit_limit\":\"600.00\",\"cash_credit_limit\":\"100.00\",\"open_date\":\"2020-01-01\",\"expiration_date\":\"2022-07-18\",\"reissue_date\":\"2022-07-18\",\"cyc_credit\":\"300.00\",\"cyc_debit\":\"-100.00\"}],\"xrefs\":[{\"card_num\":\"4111111111110001\",\"cust_id\":100000001,\"acct_id\":20000000001},{\"card_num\":\"4111111111110002\",\"cust_id\":100000002,\"acct_id\":20000000001}],\"tcatbals\":[],\"transactions\":[{\"tran_id\":\"TXN-Z-01\",\"type_cd\":\"02\",\"cat_cd\":50,\"amount\":\"120.00\",\"card_num\":\"4111111111110001\",\"orig_ts\":\"2022-07-18 16:00:00.000000\",\"desc\":\"First sequential purchase on card 1\"},{\"tran_id\":\"TXN-M-02\",\"type_cd\":\"02\",\"cat_cd\":50,\"amount\":\"85.00\",\"card_num\":\"4111111111110002\",\"orig_ts\":\"2022-07-18 09:00:00.000000\",\"desc\":\"Overlimit purchase on card 2 with earlier timestamp\"},{\"tran_id\":\"TXN-A-03\",\"type_cd\":\"02\",\"cat_cd\":50,\"amount\":\"-40.00\",\"card_num\":\"4111111111110002\",\"orig_ts\":\"2022-07-18 12:00:00.000000\",\"desc\":\"Refund on card 2 updating category created by TXN-Z-01\"},{\"tran_id\":\"TXN-B-04\",\"type_cd\":\"02\",\"cat_cd\":50,\"amount\":\"45.00\",\"card_num\":\"4111111111110001\",\"orig_ts\":\"2022-07-18 18:00:00.000000\",\"desc\":\"Overlimit purchase after negative cyc_debit update\"}]},{\"id\":\"decimal-precision-and-key-encodings\",\"title\":\"Fixed-point decimal boundary (0.10 + 0.20 = 0.30), alphanumeric and leading-zero keys, 11-digit max acct_id, falsy cat_cd 0, case-sensitive type_cd, and date-only expiry\",\"rationale\":\"Exposes rewrites that use binary floating-point arithmetic (where 0.10 + 0.20 exceeds 0.30), coerce PIC X(16) card_num to integers, overflow 32-bit integer acct_id, treat cat_cd 0 as null/missing, use case-insensitive string keys for type_cd, compare full timestamps against expiration_date, or wrongly reject timestamps after the frozen clock date.\",\"business_rule\":\"All money math must use exact fixed-point decimal arithmetic, keys must preserve leading zeros, 11-digit integers, zero codes, and exact character case, and expiration checks must compare only the 10-character date prefix of orig_ts against expiration_date.\",\"accounts\":[{\"acct_id\":1,\"active\":\"Y\",\"curr_bal\":\"0.10\",\"credit_limit\":\"0.30\",\"cash_credit_limit\":\"0.00\",\"open_date\":\"2021-01-01\",\"expiration_date\":\"2022-07-18\",\"reissue_date\":\"2022-07-18\",\"cyc_credit\":\"0.10\",\"cyc_debit\":\"0.00\"},{\"acct_id\":99999999999,\"active\":\"Y\",\"curr_bal\":\"-15.50\",\"credit_limit\":\"500.00\",\"cash_credit_limit\":\"100.00\",\"open_date\":\"2020-05-01\",\"expiration_date\":\"2025-12-31\",\"reissue_date\":\"2024-01-01\",\"cyc_credit\":\"0.00\",\"cyc_debit\":\"-15.50\"}],\"xrefs\":[{\"card_num\":\"0000000000000001\",\"cust_id\":1,\"acct_id\":1},{\"card_num\":\"CARD000000000002\",\"cust_id\":999999999,\"acct_id\":99999999999}],\"tcatbals\":[{\"acct_id\":99999999999,\"type_cd\":\"AB\",\"cat_cd\":9999,\"balance\":\"-15.50\"}],\"transactions\":[{\"tran_id\":\"DEC01\",\"type_cd\":\"00\",\"cat_cd\":0,\"amount\":\"0.20\",\"card_num\":\"0000000000000001\",\"orig_ts\":\"2022-07-18 23:59:59.999999\",\"desc\":\"Exact decimal boundary at end of expiry day\"},{\"tran_id\":\"KEYMAX0000000002\",\"type_cd\":\"AB\",\"cat_cd\":9999,\"amount\":\"20.00\",\"card_num\":\"CARD000000000002\",\"orig_ts\":\"2024-06-15 14:30:00.123456\",\"desc\":\"Max 11-digit acct_id and cat_cd crossing negative balance\"},{\"tran_id\":\"KEYCASE000000003\",\"type_cd\":\"ab\",\"cat_cd\":9999,\"amount\":\"5.00\",\"card_num\":\"CARD000000000002\",\"orig_ts\":\"2024-06-15 14:35:00.000000\",\"desc\":\"Lowercase type_cd isolated from uppercase AB\"}]},{\"id\":\"empty-daily-transaction-batch\",\"title\":\"Empty DALYTRAN input file with pre-populated master files\",\"rationale\":\"Exposes rewrites that crash, fail to initialize empty output files, return a non-zero exit code, or alter existing account and category balance records when DALYTRAN hits EOF on the very first read.\",\"business_rule\":\"When DALYTRAN contains zero records, the program must cleanly open and close all files, produce empty TRANFILE and DALYREJS outputs, leave ACCTFILE and TCATBALF unchanged, and exit with RETURN-CODE 0.\",\"accounts\":[{\"acct_id\":30000000001,\"active\":\"Y\",\"curr_bal\":\"125.75\",\"credit_limit\":\"1000.00\",\"cash_credit_limit\":\"200.00\",\"open_date\":\"2020-03-15\",\"expiration_date\":\"2023-03-31\",\"reissue_date\":\"2023-03-01\",\"cyc_credit\":\"150.00\",\"cyc_debit\":\"-24.25\"}],\"xrefs\":[{\"card_num\":\"5555444433332222\",\"cust_id\":300000001,\"acct_id\":30000000001}],\"tcatbals\":[{\"acct_id\":30000000001,\"type_cd\":\"01\",\"cat_cd\":100,\"balance\":\"125.75\"}],\"transactions\":[]}]}",
+ "data": {
+  "scenarios": [
+   {
+    "id": "multi-card-order-and-refund-limit",
+    "title": "Multiple cards on one account, out-of-order timestamps, same-batch TCATBALF create-then-rewrite, and negative refund increasing projected cycle balance",
+    "rationale": "Exposes rewrites that sort DALYTRAN by timestamp or tran_id, cache ACCTFILE/TCATBALF without write-through across cards sharing an account, fail to REWRITE a TCATBALF record created earlier in the same batch, or invert the sign of ACCT-CURR-CYC-DEBIT by treating a negative refund as freeing credit limit.",
+    "business_rule": "Transactions must be processed strictly in sequential DALYTRAN order against live shared account and category balances, where negative amounts increase the magnitude of ACCT-CURR-CYC-DEBIT and therefore increase WS-TEMP-BAL.",
+    "accounts": [
+     {
+      "acct_id": 20000000001,
+      "active": "Y",
+      "curr_bal": "200.00",
+      "credit_limit": "600.00",
+      "cash_credit_limit": "100.00",
+      "open_date": "2020-01-01",
+      "expiration_date": "2022-07-18",
+      "reissue_date": "2022-07-18",
+      "cyc_credit": "300.00",
+      "cyc_debit": "-100.00"
+     }
+    ],
+    "xrefs": [
+     {
+      "card_num": "4111111111110001",
+      "cust_id": 100000001,
+      "acct_id": 20000000001
+     },
+     {
+      "card_num": "4111111111110002",
+      "cust_id": 100000002,
+      "acct_id": 20000000001
+     }
+    ],
+    "tcatbals": [],
+    "transactions": [
+     {
+      "tran_id": "TXN-Z-01",
+      "type_cd": "02",
+      "cat_cd": 50,
+      "amount": "120.00",
+      "card_num": "4111111111110001",
+      "orig_ts": "2022-07-18 16:00:00.000000",
+      "desc": "First sequential purchase on card 1"
+     },
+     {
+      "tran_id": "TXN-M-02",
+      "type_cd": "02",
+      "cat_cd": 50,
+      "amount": "85.00",
+      "card_num": "4111111111110002",
+      "orig_ts": "2022-07-18 09:00:00.000000",
+      "desc": "Overlimit purchase on card 2 with earlier timestamp"
+     },
+     {
+      "tran_id": "TXN-A-03",
+      "type_cd": "02",
+      "cat_cd": 50,
+      "amount": "-40.00",
+      "card_num": "4111111111110002",
+      "orig_ts": "2022-07-18 12:00:00.000000",
+      "desc": "Refund on card 2 updating category created by TXN-Z-01"
+     },
+     {
+      "tran_id": "TXN-B-04",
+      "type_cd": "02",
+      "cat_cd": 50,
+      "amount": "45.00",
+      "card_num": "4111111111110001",
+      "orig_ts": "2022-07-18 18:00:00.000000",
+      "desc": "Overlimit purchase after negative cyc_debit update"
+     }
+    ]
+   },
+   {
+    "id": "decimal-precision-and-key-encodings",
+    "title": "Fixed-point decimal boundary (0.10 + 0.20 = 0.30), alphanumeric and leading-zero keys, 11-digit max acct_id, falsy cat_cd 0, case-sensitive type_cd, and date-only expiry",
+    "rationale": "Exposes rewrites that use binary floating-point arithmetic (where 0.10 + 0.20 exceeds 0.30), coerce PIC X(16) card_num to integers, overflow 32-bit integer acct_id, treat cat_cd 0 as null/missing, use case-insensitive string keys for type_cd, compare full timestamps against expiration_date, or wrongly reject timestamps after the frozen clock date.",
+    "business_rule": "All money math must use exact fixed-point decimal arithmetic, keys must preserve leading zeros, 11-digit integers, zero codes, and exact character case, and expiration checks must compare only the 10-character date prefix of orig_ts against expiration_date.",
+    "accounts": [
+     {
+      "acct_id": 1,
+      "active": "Y",
+      "curr_bal": "0.10",
+      "credit_limit": "0.30",
+      "cash_credit_limit": "0.00",
+      "open_date": "2021-01-01",
+      "expiration_date": "2022-07-18",
+      "reissue_date": "2022-07-18",
+      "cyc_credit": "0.10",
+      "cyc_debit": "0.00"
+     },
+     {
+      "acct_id": 99999999999,
+      "active": "Y",
+      "curr_bal": "-15.50",
+      "credit_limit": "500.00",
+      "cash_credit_limit": "100.00",
+      "open_date": "2020-05-01",
+      "expiration_date": "2025-12-31",
+      "reissue_date": "2024-01-01",
+      "cyc_credit": "0.00",
+      "cyc_debit": "-15.50"
+     }
+    ],
+    "xrefs": [
+     {
+      "card_num": "0000000000000001",
+      "cust_id": 1,
+      "acct_id": 1
+     },
+     {
+      "card_num": "CARD000000000002",
+      "cust_id": 999999999,
+      "acct_id": 99999999999
+     }
+    ],
+    "tcatbals": [
+     {
+      "acct_id": 99999999999,
+      "type_cd": "AB",
+      "cat_cd": 9999,
+      "balance": "-15.50"
+     }
+    ],
+    "transactions": [
+     {
+      "tran_id": "DEC01",
+      "type_cd": "00",
+      "cat_cd": 0,
+      "amount": "0.20",
+      "card_num": "0000000000000001",
+      "orig_ts": "2022-07-18 23:59:59.999999",
+      "desc": "Exact decimal boundary at end of expiry day"
+     },
+     {
+      "tran_id": "KEYMAX0000000002",
+      "type_cd": "AB",
+      "cat_cd": 9999,
+      "amount": "20.00",
+      "card_num": "CARD000000000002",
+      "orig_ts": "2024-06-15 14:30:00.123456",
+      "desc": "Max 11-digit acct_id and cat_cd crossing negative balance"
+     },
+     {
+      "tran_id": "KEYCASE000000003",
+      "type_cd": "ab",
+      "cat_cd": 9999,
+      "amount": "5.00",
+      "card_num": "CARD000000000002",
+      "orig_ts": "2024-06-15 14:35:00.000000",
+      "desc": "Lowercase type_cd isolated from uppercase AB"
+     }
+    ]
+   },
+   {
+    "id": "empty-daily-transaction-batch",
+    "title": "Empty DALYTRAN input file with pre-populated master files",
+    "rationale": "Exposes rewrites that crash, fail to initialize empty output files, return a non-zero exit code, or alter existing account and category balance records when DALYTRAN hits EOF on the very first read.",
+    "business_rule": "When DALYTRAN contains zero records, the program must cleanly open and close all files, produce empty TRANFILE and DALYREJS outputs, leave ACCTFILE and TCATBALF unchanged, and exit with RETURN-CODE 0.",
+    "accounts": [
+     {
+      "acct_id": 30000000001,
+      "active": "Y",
+      "curr_bal": "125.75",
+      "credit_limit": "1000.00",
+      "cash_credit_limit": "200.00",
+      "open_date": "2020-03-15",
+      "expiration_date": "2023-03-31",
+      "reissue_date": "2023-03-01",
+      "cyc_credit": "150.00",
+      "cyc_debit": "-24.25"
+     }
+    ],
+    "xrefs": [
+     {
+      "card_num": "5555444433332222",
+      "cust_id": 300000001,
+      "acct_id": 30000000001
+     }
+    ],
+    "tcatbals": [
+     {
+      "acct_id": 30000000001,
+      "type_cd": "01",
+      "cat_cd": 100,
+      "balance": "125.75"
+     }
+    ],
+    "transactions": []
+   }
+  ]
+ },
+ "parse_error": null,
+ "usage": {
+  "initial_input_tokens": 15713,
+  "input_tokens_by_modality": [
+   {
+    "modality": "text",
+    "tokens": 15713
+   }
+  ],
+  "output_tokens_by_modality": [
+   {
+    "modality": "text",
+    "tokens": 2075
+   }
+  ],
+  "total_cached_tokens": 0,
+  "total_input_tokens": 15713,
+  "total_output_tokens": 2075,
+  "total_thought_tokens": 17405,
+  "total_tokens": 35193,
+  "total_tool_use_tokens": 0
+ },
+ "latency_s": 73.78,
+ "attempts": 1,
+ "cached": false
+}

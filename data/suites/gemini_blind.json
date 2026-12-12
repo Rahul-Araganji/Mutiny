@@ -1,0 +1,565 @@
+[
+ {
+  "id": "B-1-2",
+  "title": "Inactive account, high curr_bal, low cash limit, positive cyc_debit, same-day timestamp, and post-reject reset",
+  "rationale": "Tests that CBTRN02C ignores ACCT-ACTIVE-STATUS, ACCT-CURR-BAL, ACCT-CASH-CREDIT-LIMIT, and the time portion of orig_ts relative to the frozen clock, handles positive cyc_debit subtraction, preserves leading-zero card strings and 11-digit account IDs, and resets validation failure state after a rejection.",
+  "accounts": [
+   {
+    "acct_id": 20000000001,
+    "active": "N",
+    "curr_bal": "9500.00",
+    "credit_limit": "500.00",
+    "cash_credit_limit": "50.00",
+    "open_date": "2020-01-01",
+    "expiration_date": "2022-07-18",
+    "reissue_date": "2022-01-01",
+    "cyc_credit": "100.00",
+    "cyc_debit": "200.00"
+   },
+   {
+    "acct_id": 99999999999,
+    "active": "N",
+    "curr_bal": "0.00",
+    "credit_limit": "100.00",
+    "cash_credit_limit": "0.00",
+    "open_date": "2020-01-01",
+    "expiration_date": "2022-07-18",
+    "reissue_date": "2022-01-01",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "5000000000000001",
+    "cust_id": 200000001,
+    "acct_id": 20000000001
+   },
+   {
+    "card_num": "0000000000000009",
+    "cust_id": 200000002,
+    "acct_id": 99999999999
+   }
+  ],
+  "tcatbals": [],
+  "transactions": [
+   {
+    "tran_id": "INACT-CASH-00001",
+    "type_cd": "02",
+    "cat_cd": 5010,
+    "amount": "600.00",
+    "card_num": "5000000000000001",
+    "orig_ts": "2022-07-18 23:59:59.999999",
+    "desc": "INACTIVE ACCT HIGH BAL POSITIVE CYC DEBIT LATE TIME"
+   },
+   {
+    "tran_id": "REJECT-THEN-OK-1",
+    "type_cd": "AB",
+    "cat_cd": 0,
+    "amount": "100.01",
+    "card_num": "0000000000000009",
+    "orig_ts": "2022-07-18 00:00:00.000001",
+    "desc": "OVERLIMIT ON MAX 11-DIGIT ACCT WITH ZERO CAT CD"
+   },
+   {
+    "tran_id": "REJECT-THEN-OK-2",
+    "type_cd": "AB",
+    "cat_cd": 0,
+    "amount": "50.00",
+    "card_num": "0000000000000009",
+    "orig_ts": "2022-07-18 00:00:00.000002",
+    "desc": "VALID POST IMMEDIATELY AFTER REJECT WITH ALPHA TYPE"
+   }
+  ],
+  "origin": "gemini-blind",
+  "targets": [],
+  "business_rule": "Posting validation checks only card/account existence, cycle-balance credit limit (cyc_credit - cyc_debit + amt), and the 10-character date portion of orig_ts against expiration_date, resetting failure flags for each input record."
+ },
+ {
+  "id": "B-1-3",
+  "title": "Ten-digit account balances vs nine-digit WS-TEMP-BAL truncation and composite TCATBALF key isolation",
+  "rationale": "Exposes the field-size mismatch between 10-digit PIC S9(10)V99 ACCTFILE balances and 9-digit PIC S9(09)V99 WS-TEMP-BAL (which silently truncates 1000000000.00 to 0.00), verifies 10-digit max curr_bal/credit_limit arithmetic without overflow, and checks composite key isolation across type_cd and cat_cd.",
+  "accounts": [
+   {
+    "acct_id": 90000000001,
+    "active": "Y",
+    "curr_bal": "9500000000.00",
+    "credit_limit": "500000000.00",
+    "cash_credit_limit": "100000.00",
+    "open_date": "2020-01-01",
+    "expiration_date": "2025-12-31",
+    "reissue_date": "2022-01-01",
+    "cyc_credit": "999999999.99",
+    "cyc_debit": "0.00"
+   },
+   {
+    "acct_id": 90000000002,
+    "active": "Y",
+    "curr_bal": "9999999990.00",
+    "credit_limit": "9999999999.99",
+    "cash_credit_limit": "100000.00",
+    "open_date": "2020-01-01",
+    "expiration_date": "2025-12-31",
+    "reissue_date": "2022-01-01",
+    "cyc_credit": "500000000.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "6000000000000001",
+    "cust_id": 300000001,
+    "acct_id": 90000000001
+   },
+   {
+    "card_num": "6000000000000002",
+    "cust_id": 300000002,
+    "acct_id": 90000000002
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 90000000001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "100.00"
+   },
+   {
+    "acct_id": 90000000001,
+    "type_cd": "02",
+    "cat_cd": 1,
+    "balance": "200.00"
+   },
+   {
+    "acct_id": 90000000001,
+    "type_cd": "01",
+    "cat_cd": 2,
+    "balance": "300.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "BIG-BAL-00000001",
+    "type_cd": "01",
+    "cat_cd": 1,
+    "amount": "0.01",
+    "card_num": "6000000000000001",
+    "orig_ts": "2022-07-18 12:00:00.000000",
+    "desc": "CROSSES 1B TRIGGERING WS-TEMP-BAL 9-DIGIT WRAP"
+   },
+   {
+    "tran_id": "BIG-BAL-00000002",
+    "type_cd": "01",
+    "cat_cd": 2,
+    "amount": "500000000.01",
+    "card_num": "6000000000000001",
+    "orig_ts": "2022-07-18 12:01:00.000000",
+    "desc": "POST-WRAP OVERLIMIT REJECT LEAVES CAT 2 UNCHANGED"
+   },
+   {
+    "tran_id": "BIG-BAL-00000003",
+    "type_cd": "02",
+    "cat_cd": 1,
+    "amount": "-100.00",
+    "card_num": "6000000000000001",
+    "orig_ts": "2022-07-18 12:02:00.000000",
+    "desc": "NEGATIVE AMT WITHIN 9 DIGITS STILL OVER 500M LIMIT"
+   },
+   {
+    "tran_id": "MAX-10DIG-000001",
+    "type_cd": "01",
+    "cat_cd": 1,
+    "amount": "9.99",
+    "card_num": "6000000000000002",
+    "orig_ts": "2022-07-18 12:03:00.000000",
+    "desc": "REACHES EXACT 10-DIGIT MAX CURR BAL 9999999999.99"
+   }
+  ],
+  "origin": "gemini-blind",
+  "targets": [],
+  "business_rule": "Account balance and limit updates must preserve 10-digit precision while matching WS-TEMP-BAL 9-digit truncation behavior and isolating category balance updates by the full (acct_id, type_cd, cat_cd) key."
+ },
+ {
+  "id": "B-2-2",
+  "title": "Fixed-point decimal boundary (0.10 + 0.20 = 0.30), alphanumeric and leading-zero keys, 11-digit max acct_id, falsy cat_cd 0, case-sensitive type_cd, and date-only expiry",
+  "rationale": "Exposes rewrites that use binary floating-point arithmetic (where 0.10 + 0.20 exceeds 0.30), coerce PIC X(16) card_num to integers, overflow 32-bit integer acct_id, treat cat_cd 0 as null/missing, use case-insensitive string keys for type_cd, compare full timestamps against expiration_date, or wrongly reject timestamps after the frozen clock date.",
+  "accounts": [
+   {
+    "acct_id": 1,
+    "active": "Y",
+    "curr_bal": "0.10",
+    "credit_limit": "0.30",
+    "cash_credit_limit": "0.00",
+    "open_date": "2021-01-01",
+    "expiration_date": "2022-07-18",
+    "reissue_date": "2022-07-18",
+    "cyc_credit": "0.10",
+    "cyc_debit": "0.00"
+   },
+   {
+    "acct_id": 99999999999,
+    "active": "Y",
+    "curr_bal": "-15.50",
+    "credit_limit": "500.00",
+    "cash_credit_limit": "100.00",
+    "open_date": "2020-05-01",
+    "expiration_date": "2025-12-31",
+    "reissue_date": "2024-01-01",
+    "cyc_credit": "0.00",
+    "cyc_debit": "-15.50"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "0000000000000001",
+    "cust_id": 1,
+    "acct_id": 1
+   },
+   {
+    "card_num": "CARD000000000002",
+    "cust_id": 999999999,
+    "acct_id": 99999999999
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 99999999999,
+    "type_cd": "AB",
+    "cat_cd": 9999,
+    "balance": "-15.50"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "DEC01",
+    "type_cd": "00",
+    "cat_cd": 0,
+    "amount": "0.20",
+    "card_num": "0000000000000001",
+    "orig_ts": "2022-07-18 23:59:59.999999",
+    "desc": "Exact decimal boundary at end of expiry day"
+   },
+   {
+    "tran_id": "KEYMAX0000000002",
+    "type_cd": "AB",
+    "cat_cd": 9999,
+    "amount": "20.00",
+    "card_num": "CARD000000000002",
+    "orig_ts": "2024-06-15 14:30:00.123456",
+    "desc": "Max 11-digit acct_id and cat_cd crossing negative balance"
+   },
+   {
+    "tran_id": "KEYCASE000000003",
+    "type_cd": "ab",
+    "cat_cd": 9999,
+    "amount": "5.00",
+    "card_num": "CARD000000000002",
+    "orig_ts": "2024-06-15 14:35:00.000000",
+    "desc": "Lowercase type_cd isolated from uppercase AB"
+   }
+  ],
+  "origin": "gemini-blind",
+  "targets": [],
+  "business_rule": "All money math must use exact fixed-point decimal arithmetic, keys must preserve leading zeros, 11-digit integers, zero codes, and exact character case, and expiration checks must compare only the 10-character date prefix of orig_ts against expiration_date."
+ },
+ {
+  "id": "B-3-2",
+  "title": "Negative credit limit, zero-amount TCATBAL creation, and expiration compared to orig_ts rather than system clock or open_date",
+  "rationale": "Catches rewrites that skip credit-limit validation on zero or negative amounts, skip creating a TCATBALF record when amount is 0.00, compare ACCT-EXPIRAION-DATE against FUNCTION CURRENT-DATE (2022-07-18) instead of DALYTRAN-ORIG-TS, or enforce ACCT-OPEN-DATE.",
+  "accounts": [
+   {
+    "acct_id": 20000000001,
+    "active": "Y",
+    "curr_bal": "50.00",
+    "credit_limit": "-50.00",
+    "cash_credit_limit": "0.00",
+    "open_date": "2022-07-15",
+    "expiration_date": "2022-07-17",
+    "reissue_date": "2022-07-16",
+    "cyc_credit": "50.00",
+    "cyc_debit": "0.00"
+   },
+   {
+    "acct_id": 20000000002,
+    "active": "Y",
+    "curr_bal": "0.00",
+    "credit_limit": "0.00",
+    "cash_credit_limit": "0.00",
+    "open_date": "2022-07-20",
+    "expiration_date": "2022-07-17",
+    "reissue_date": "2022-07-21",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   },
+   {
+    "acct_id": 20000000003,
+    "active": "Y",
+    "curr_bal": "0.00",
+    "credit_limit": "100.00",
+    "cash_credit_limit": "100.00",
+    "open_date": "2022-01-01",
+    "expiration_date": "2022-07-19",
+    "reissue_date": "2022-01-01",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "5000111122220001",
+    "cust_id": 200000001,
+    "acct_id": 20000000001
+   },
+   {
+    "card_num": "5000111122220002",
+    "cust_id": 200000002,
+    "acct_id": 20000000002
+   },
+   {
+    "card_num": "5000111122220003",
+    "cust_id": 200000003,
+    "acct_id": 20000000003
+   }
+  ],
+  "tcatbals": [],
+  "transactions": [
+   {
+    "tran_id": "DATE000000000001",
+    "type_cd": "03",
+    "cat_cd": 20,
+    "amount": "-60.00",
+    "card_num": "5000111122220001",
+    "orig_ts": "2022-07-10 12:00:00.000000",
+    "desc": "Negative amount still over negative credit limit -50.00"
+   },
+   {
+    "tran_id": "DATE000000000002",
+    "type_cd": "03",
+    "cat_cd": 20,
+    "amount": "-100.00",
+    "card_num": "5000111122220001",
+    "orig_ts": "2022-07-10 12:01:00.000000",
+    "desc": "Posts despite orig_ts before open_date and expiry before clock"
+   },
+   {
+    "tran_id": "DATE000000000003",
+    "type_cd": "04",
+    "cat_cd": 30,
+    "amount": "0.00",
+    "card_num": "5000111122220002",
+    "orig_ts": "2022-07-17 23:59:59.999999",
+    "desc": "Zero amount on expiry date before clock creates 0.00 TCATBAL"
+   },
+   {
+    "tran_id": "DATE000000000004",
+    "type_cd": "04",
+    "cat_cd": 30,
+    "amount": "0.00",
+    "card_num": "5000111122220002",
+    "orig_ts": "2022-07-18 00:00:00.000000",
+    "desc": "Zero amount rejected 103 when orig_ts equals clock past expiry"
+   },
+   {
+    "tran_id": "DATE000000000005",
+    "type_cd": "05",
+    "cat_cd": 40,
+    "amount": "10.00",
+    "card_num": "5000111122220003",
+    "orig_ts": "2022-07-20 00:00:00.000000",
+    "desc": "Rejected 103 when expiry is after clock but before orig_ts"
+   }
+  ],
+  "origin": "gemini-blind",
+  "targets": [],
+  "business_rule": "All transactions regardless of zero or negative sign undergo credit-limit and orig_ts expiration checks against ACCT-EXPIRAION-DATE without consulting system date or open_date, and posted 0.00 transactions create a 0.00 TCATBALF record."
+ },
+ {
+  "id": "B-4-2",
+  "title": "Negative amount overlimit rejection, negative threshold reversal, and tran_id reuse after rejection",
+  "rationale": "Exposes rewrites that skip credit-limit checks for negative amounts (allowing -20.00 when projected balance is still 280.00 > 250.00 while a larger -50.01 passes), and catches rewrites that pre-index or reject duplicate tran_ids from DALYTRAN when the earlier occurrence was rejected and never written to TRANFILE.",
+  "accounts": [
+   {
+    "acct_id": 20000000001,
+    "active": "Y",
+    "curr_bal": "300.00",
+    "credit_limit": "250.00",
+    "cash_credit_limit": "50.00",
+    "open_date": "2021-03-15",
+    "expiration_date": "2022-12-31",
+    "reissue_date": "2022-12-31",
+    "cyc_credit": "200.00",
+    "cyc_debit": "-100.00"
+   },
+   {
+    "acct_id": 20000000002,
+    "active": "Y",
+    "curr_bal": "80.00",
+    "credit_limit": "100.00",
+    "cash_credit_limit": "50.00",
+    "open_date": "2021-03-15",
+    "expiration_date": "2022-12-31",
+    "reissue_date": "2022-12-31",
+    "cyc_credit": "80.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000000003",
+    "cust_id": 200001,
+    "acct_id": 20000000001
+   },
+   {
+    "card_num": "4000000000000004",
+    "cust_id": 200002,
+    "acct_id": 20000000002
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 20000000002,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "-50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "RETRY-0000000001",
+    "type_cd": "01",
+    "cat_cd": 1,
+    "amount": "-20.00",
+    "card_num": "4000000000000003",
+    "orig_ts": "2022-07-18 10:00:00.000000",
+    "desc": "Negative amount still overlimit 280.00 > 250.00 rejects 102"
+   },
+   {
+    "tran_id": "NEG-EXACT-BOUND1",
+    "type_cd": "01",
+    "cat_cd": 1,
+    "amount": "-50.01",
+    "card_num": "4000000000000003",
+    "orig_ts": "2022-07-18 10:01:00.000000",
+    "desc": "Larger negative brings temp bal to 249.99 and posts"
+   },
+   {
+    "tran_id": "RETRY-0000000002",
+    "type_cd": "01",
+    "cat_cd": 1,
+    "amount": "25.00",
+    "card_num": "4000000000000004",
+    "orig_ts": "2022-07-18 10:02:00.000000",
+    "desc": "Initial attempt overlimit 105.00 > 100.00 rejects 102"
+   },
+   {
+    "tran_id": "RETRY-0000000002",
+    "type_cd": "01",
+    "cat_cd": 1,
+    "amount": "20.00",
+    "card_num": "4000000000000004",
+    "orig_ts": "2022-07-18 10:03:00.000000",
+    "desc": "Retry with same tran_id at 20.00 posts cleanly to TRANFILE"
+   }
+  ],
+  "origin": "gemini-blind",
+  "targets": [],
+  "business_rule": "Credit limit validation applies to negative transactions using ACCT-CURR-CYC-CREDIT - ACCT-CURR-CYC-DEBIT + DALYTRAN-AMT, and rejected transactions are never written to TRANFILE so a subsequent valid transaction with the same tran_id posts without duplicate-key conflict."
+ },
+ {
+  "id": "B-4-3",
+  "title": "Ten-digit ACCT-CURR-BAL +/-9999999999.99 precision, whitespace type_cd, and 100/101 lookup isolation",
+  "rationale": "Tests exact 10-digit signed ACCT-CURR-BAL maximum and minimum boundaries without overflowing 9-digit WS-TEMP-BAL, verifies blank 2-space type_cd and min/max numeric keys, and ensures consecutive 100 and 101 rejections after a post do not reuse stale Working-Storage xref or account records.",
+  "accounts": [
+   {
+    "acct_id": 1,
+    "active": "Y",
+    "curr_bal": "9000000000.00",
+    "credit_limit": "9999999999.99",
+    "cash_credit_limit": "1000.00",
+    "open_date": "2019-01-01",
+    "expiration_date": "2025-12-31",
+    "reissue_date": "2025-12-31",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   },
+   {
+    "acct_id": 2,
+    "active": "Y",
+    "curr_bal": "-9000000000.00",
+    "credit_limit": "9999999999.99",
+    "cash_credit_limit": "1000.00",
+    "open_date": "2019-01-01",
+    "expiration_date": "2025-12-31",
+    "reissue_date": "2025-12-31",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "0000000000000001",
+    "cust_id": 999999999,
+    "acct_id": 1
+   },
+   {
+    "card_num": "0000000000000002",
+    "cust_id": 1,
+    "acct_id": 2
+   },
+   {
+    "card_num": "0000000000000003",
+    "cust_id": 3,
+    "acct_id": 3
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1,
+    "type_cd": "AB",
+    "cat_cd": 9999,
+    "balance": "0.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "MAX-ID-16-CHARS!",
+    "type_cd": "AB",
+    "cat_cd": 9999,
+    "amount": "999999999.99",
+    "card_num": "0000000000000001",
+    "orig_ts": "2022-07-18 11:00:00.000000",
+    "desc": "Reaches exact +9999999999.99 ACCT-CURR-BAL on acct 1"
+   },
+   {
+    "tran_id": "UNKNOWN-CARD-000",
+    "type_cd": "AB",
+    "cat_cd": 9999,
+    "amount": "1.00",
+    "card_num": "0000000000000000",
+    "orig_ts": "2022-07-18 11:01:00.000000",
+    "desc": "Unknown all-zero card rejects 100 without leaking acct 1"
+   },
+   {
+    "tran_id": "MISSING-ACCT-003",
+    "type_cd": "AB",
+    "cat_cd": 9999,
+    "amount": "1.00",
+    "card_num": "0000000000000003",
+    "orig_ts": "2022-07-18 11:02:00.000000",
+    "desc": "Missing acct 3 rejects 101 without leaking acct 1"
+   },
+   {
+    "tran_id": "MIN-10DIGIT-BAL!",
+    "type_cd": "  ",
+    "cat_cd": 0,
+    "amount": "-999999999.99",
+    "card_num": "0000000000000002",
+    "orig_ts": "2022-07-18 11:03:00.000000",
+    "desc": "Reaches exact -9999999999.99 ACCT-CURR-BAL with blank type_cd"
+   }
+  ],
+  "origin": "gemini-blind",
+  "targets": [],
+  "business_rule": "ACCT-CURR-BAL supports signed 10-integer-digit precision up to +/-9999999999.99, composite TCATBALF keys preserve exact 2-character type codes including spaces, and invalid card or missing account lookups fail with reasons 100 and 101 without inheriting prior record state."
+ }
+]

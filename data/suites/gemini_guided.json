@@ -1,0 +1,45 @@
+[
+ {
+  "id": "G-M17-r1-1",
+  "title": "Overlimit transaction just above 10M credit limit truncated by S9(07)V99",
+  "rationale": "With ACCT-CREDIT-LIMIT = 10000000.00, ACCT-CURR-CYC-CREDIT = 5000000.00, ACCT-CURR-CYC-DEBIT = 0.00, and DALYTRAN-AMT = 5000001.00, the true WS-TEMP-BAL is 10000001.00. The original S9(09)V99 holds 10000001.00 and rejects with reason 102 (RC=4), whereas the changed S9(07)V99 silently truncates it to 0000001.00, passes the limit check, posts the transaction, updates balances, and returns RC=0.",
+  "accounts": [
+   {
+    "acct_id": 10000000001,
+    "active": "Y",
+    "curr_bal": "5000000.00",
+    "credit_limit": "10000000.00",
+    "cash_credit_limit": "1000000.00",
+    "open_date": "2020-01-01",
+    "expiration_date": "2025-12-31",
+    "reissue_date": "2025-12-31",
+    "cyc_credit": "5000000.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000000001",
+    "cust_id": 100000001,
+    "acct_id": 10000000001
+   }
+  ],
+  "tcatbals": [],
+  "transactions": [
+   {
+    "tran_id": "TRN0000000000001",
+    "type_cd": "01",
+    "cat_cd": 1,
+    "amount": "5000001.00",
+    "card_num": "4000000000000001",
+    "orig_ts": "2022-07-18 10:00:00.000000",
+    "desc": "HIGH VALUE PURCHASE OVER 10M"
+   }
+  ],
+  "origin": "gemini",
+  "targets": [
+   "M17"
+  ],
+  "business_rule": "Projected cycle balances of 10,000,000.00 or more must be evaluated without high-order digit truncation during credit limit validation."
+ }
+]

@@ -1,0 +1,432 @@
+{
+ "candidate": "cbtrn02c_modern.py",
+ "scenarios": 30,
+ "agree": 25,
+ "rows": [
+  {
+   "scenario": "sample",
+   "title": "CardDemo stock sample data",
+   "origin": "sample",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R1-unknown-card",
+   "title": "Unknown card number",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R1-missing-account",
+   "title": "Card points to a missing account",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R1-below-limit-before-expiry",
+   "title": "Amount below the limit, dated before expiry",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 0",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R1-below-limit-on-expiry",
+   "title": "Amount below the limit, dated on expiry",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 0",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R1-below-limit-after-expiry",
+   "title": "Amount below the limit, dated after expiry",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R1-at-limit-before-expiry",
+   "title": "Amount at the limit, dated before expiry",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 0",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R1-at-limit-on-expiry",
+   "title": "Amount at the limit, dated on expiry",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 0",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R1-at-limit-after-expiry",
+   "title": "Amount at the limit, dated after expiry",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R1-above-limit-before-expiry",
+   "title": "Amount above the limit, dated before expiry",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R1-above-limit-on-expiry",
+   "title": "Amount above the limit, dated on expiry",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R1-above-limit-after-expiry",
+   "title": "Amount above the limit, dated after expiry",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R3-positive-amount",
+   "title": "Positive amount",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 0",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R3-negative-amount",
+   "title": "Negative amount",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 0",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R3-zero-amount",
+   "title": "Zero amount",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 0",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R4-max-positive",
+   "title": "Largest positive amount",
+   "origin": "rule",
+   "agree": false,
+   "diffs": [
+    {
+     "surface": "STATUS",
+     "detail": "ok -> crash",
+     "expected": "ok",
+     "actual": "crash"
+    },
+    {
+     "surface": "RC",
+     "detail": "return code 0 -> 1",
+     "expected": 0,
+     "actual": 1
+    },
+    {
+     "surface": "TRANFILE",
+     "detail": "file missing in one run",
+     "expected": true,
+     "actual": false
+    },
+    {
+     "surface": "DALYREJS",
+     "detail": "file missing in one run",
+     "expected": true,
+     "actual": false
+    }
+   ],
+   "cobol": "ok/RC 0",
+   "candidate": "crash/RC 1",
+   "candidate_detail": "rewrite could not write a record: BAL: 1000000049.99 does not fit PIC S9(9)V9(2)"
+  },
+  {
+   "scenario": "R4-max-negative",
+   "title": "Largest negative amount",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 0",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R5-existing-category",
+   "title": "Posting to an existing category balance",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 0",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R5-new-category",
+   "title": "Posting to a category with no balance record",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 0",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "R6-random-batch",
+   "title": "Seeded random batch of 20 transactions",
+   "origin": "rule",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "G-M17-r1-1",
+   "title": "Overlimit transaction just above 10M credit limit truncated by S9(07)V99",
+   "origin": "gemini",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "B-1-2",
+   "title": "Inactive account, high curr_bal, low cash limit, positive cyc_debit, same-day timestamp, and post-reject reset",
+   "origin": "gemini-blind",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "B-1-3",
+   "title": "Ten-digit account balances vs nine-digit WS-TEMP-BAL truncation and composite TCATBALF key isolation",
+   "origin": "gemini-blind",
+   "agree": false,
+   "diffs": [
+    {
+     "surface": "TRANFILE",
+     "detail": "2 records -> 1 records",
+     "expected": 2,
+     "actual": 1
+    },
+    {
+     "surface": "DALYREJS",
+     "detail": "2 records -> 3 records",
+     "expected": 2,
+     "actual": 3
+    },
+    {
+     "surface": "ACCTFILE",
+     "detail": "record 1: CURR_BAL 9500000000.01 -> 9500000000.00, CURR_CYC_CREDIT 1000000000.00 -> 999999999.99",
+     "expected": "90000000001Y95000000000A05000000000{00001000000{2020-01-012025-12-312022-01-0110000000000{00000000000{                                                                                                                                                                                                      ",
+     "actual": "90000000001Y95000000000{05000000000{00001000000{2020-01-012025-12-312022-01-0109999999999I00000000000{                                                                                                                                                                                                      "
+    },
+    {
+     "surface": "TCATBALF",
+     "detail": "record 1: BAL 100.01 -> 100.00",
+     "expected": "900000000010100010000001000A0000000000000000000000",
+     "actual": "900000000010100010000001000{0000000000000000000000"
+    }
+   ],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "B-2-2",
+   "title": "Fixed-point decimal boundary (0.10 + 0.20 = 0.30), alphanumeric and leading-zero keys, 11-digit max acct_id, falsy cat_cd 0, case-sensitive type_cd, and date-only expiry",
+   "origin": "gemini-blind",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 0",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "B-3-2",
+   "title": "Negative credit limit, zero-amount TCATBAL creation, and expiration compared to orig_ts rather than system clock or open_date",
+   "origin": "gemini-blind",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "B-4-2",
+   "title": "Negative amount overlimit rejection, negative threshold reversal, and tran_id reuse after rejection",
+   "origin": "gemini-blind",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "B-4-3",
+   "title": "Ten-digit ACCT-CURR-BAL +/-9999999999.99 precision, whitespace type_cd, and 100/101 lookup isolation",
+   "origin": "gemini-blind",
+   "agree": true,
+   "diffs": [],
+   "cobol": "ok/RC 4",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "H-r1-1",
+   "title": "WS-TEMP-BAL PIC S9(09)V99 truncation bypasses credit limit check",
+   "origin": "gemini-hunt",
+   "agree": false,
+   "diffs": [
+    {
+     "surface": "RC",
+     "detail": "return code 0 -> 4",
+     "expected": 0,
+     "actual": 4
+    },
+    {
+     "surface": "TRANFILE",
+     "detail": "1 records -> 0 records",
+     "expected": 1,
+     "actual": 0
+    },
+    {
+     "surface": "DALYREJS",
+     "detail": "0 records -> 1 records",
+     "expected": 0,
+     "actual": 1
+    },
+    {
+     "surface": "ACCTFILE",
+     "detail": "record 1: CURR_BAL 1000000050.00 -> 999999950.00, CURR_CYC_CREDIT 1000000050.00 -> 999999950.00",
+     "expected": "10000000001Y10000000500{10000000000{00001000000{2020-01-012025-12-312025-12-3110000000500{00000000000{                                                                                                                                                                                                      ",
+     "actual": "10000000001Y09999999500{10000000000{00001000000{2020-01-012025-12-312025-12-3109999999500{00000000000{                                                                                                                                                                                                      "
+    }
+   ],
+   "cobol": "ok/RC 0",
+   "candidate": "ok/RC 4",
+   "candidate_detail": ""
+  },
+  {
+   "scenario": "H-r1-2",
+   "title": "TRAN-CAT-BAL PIC S9(09)V99 overflow truncates in COBOL vs FieldError crash in Python",
+   "origin": "gemini-hunt",
+   "agree": false,
+   "diffs": [
+    {
+     "surface": "STATUS",
+     "detail": "ok -> crash",
+     "expected": "ok",
+     "actual": "crash"
+    },
+    {
+     "surface": "RC",
+     "detail": "return code 0 -> 1",
+     "expected": 0,
+     "actual": 1
+    },
+    {
+     "surface": "TRANFILE",
+     "detail": "file missing in one run",
+     "expected": true,
+     "actual": false
+    },
+    {
+     "surface": "DALYREJS",
+     "detail": "file missing in one run",
+     "expected": true,
+     "actual": false
+    }
+   ],
+   "cobol": "ok/RC 0",
+   "candidate": "crash/RC 1",
+   "candidate_detail": "rewrite could not write a record: BAL: 1050000000.00 does not fit PIC S9(9)V9(2)"
+  },
+  {
+   "scenario": "H-r1-3",
+   "title": "ACCT-CURR-BAL PIC S9(10)V99 overflow truncates in COBOL vs FieldError crash in Python",
+   "origin": "gemini-hunt",
+   "agree": false,
+   "diffs": [
+    {
+     "surface": "STATUS",
+     "detail": "ok -> crash",
+     "expected": "ok",
+     "actual": "crash"
+    },
+    {
+     "surface": "RC",
+     "detail": "return code 0 -> 1",
+     "expected": 0,
+     "actual": 1
+    },
+    {
+     "surface": "TRANFILE",
+     "detail": "file missing in one run",
+     "expected": true,
+     "actual": false
+    },
+    {
+     "surface": "DALYREJS",
+     "detail": "file missing in one run",
+     "expected": true,
+     "actual": false
+    }
+   ],
+   "cobol": "ok/RC 0",
+   "candidate": "crash/RC 1",
+   "candidate_detail": "rewrite could not write a record: CURR_BAL: 10000000040.00 does not fit PIC S9(10)V9(2)"
+  }
+ ]
+}

@@ -1,0 +1,262 @@
+{
+ "request_id": "53cd80b5b9d9c0c9077b",
+ "purpose": "blind:2",
+ "model": "gemini-4-hydrogen",
+ "model_version": "gemini-4-hydrogen",
+ "temperature": 0.4,
+ "text": "{\"scenarios\":[{\"id\":\"multi-card-negative-cyc-debit-state\",\"title\":\"Multiple cards on one account with negative cycle debit, sequential state carry, and zero-balance TCATBAL retention\",\"rationale\":\"Exercises negative starting ACCT-CURR-CYC-DEBIT subtracted in WS-TEMP-BAL, two distinct cards resolving to the same account, intra-batch TCATBAL creation followed by updates down to 0.00 across cards, rejection of a zero-dollar transaction once prior postings push WS-TEMP-BAL over limit, and non-interference of ACCT-CURR-BAL in limit checks.\",\"business_rule\":\"Projected cycle balance equals ACCT-CURR-CYC-CREDIT minus ACCT-CURR-CYC-DEBIT plus DALYTRAN-AMT across sequential transactions on any card linked to the account, and category balance records remain in TCATBALF even when updated to 0.00.\",\"accounts\":[{\"acct_id\":10000000001,\"active\":\"Y\",\"curr_bal\":\"200.00\",\"credit_limit\":\"600.00\",\"cash_credit_limit\":\"600.00\",\"open_date\":\"2020-01-01\",\"expiration_date\":\"2025-12-31\",\"reissue_date\":\"2022-01-01\",\"cyc_credit\":\"100.00\",\"cyc_debit\":\"-400.00\"}],\"xrefs\":[{\"card_num\":\"4000111122220001\",\"cust_id\":100000001,\"acct_id\":10000000001},{\"card_num\":\"4000111122220002\",\"cust_id\":100000002,\"acct_id\":10000000001}],\"tcatbals\":[],\"transactions\":[{\"tran_id\":\"MULTI00000000001\",\"type_cd\":\"02\",\"cat_cd\":15,\"amount\":\"100.01\",\"card_num\":\"4000111122220001\",\"orig_ts\":\"2022-07-18 09:00:00.000000\",\"desc\":\"Card 1 overlimit by 0.01 due to negative cyc_debit\"},{\"tran_id\":\"MULTI00000000002\",\"type_cd\":\"02\",\"cat_cd\":15,\"amount\":\"100.00\",\"card_num\":\"4000111122220001\",\"orig_ts\":\"2022-07-18 09:01:00.000000\",\"desc\":\"Card 1 posts at exact 600.00 limit and creates TCATBAL\"},{\"tran_id\":\"MULTI00000000003\",\"type_cd\":\"02\",\"cat_cd\":15,\"amount\":\"-0.01\",\"card_num\":\"4000111122220002\",\"orig_ts\":\"2022-07-18 09:02:00.000000\",\"desc\":\"Card 2 negative refund updates cyc_debit to -400.01\"},{\"tran_id\":\"MULTI00000000004\",\"type_cd\":\"02\",\"cat_cd\":15,\"amount\":\"0.00\",\"card_num\":\"4000111122220002\",\"orig_ts\":\"2022-07-18 09:03:00.000000\",\"desc\":\"Card 2 zero amount rejected 102 because 200 - (-400.01) > 600\"},{\"tran_id\":\"MULTI00000000005\",\"type_cd\":\"02\",\"cat_cd\":15,\"amount\":\"-99.99\",\"card_num\":\"4000111122220002\",\"orig_ts\":\"2022-07-18 09:04:00.000000\",\"desc\":\"Card 2 refund reduces TCATBAL to 0.00 without deleting record\"}]},{\"id\":\"negative-limit-zero-tcatbal-and-date-clock\",\"title\":\"Negative credit limit, zero-amount TCATBAL creation, and expiration compared to orig_ts rather than system clock or open_date\",\"rationale\":\"Catches rewrites that skip credit-limit validation on zero or negative amounts, skip creating a TCATBALF record when amount is 0.00, compare ACCT-EXPIRAION-DATE against FUNCTION CURRENT-DATE (2022-07-18) instead of DALYTRAN-ORIG-TS, or enforce ACCT-OPEN-DATE.\",\"business_rule\":\"All transactions regardless of zero or negative sign undergo credit-limit and orig_ts expiration checks against ACCT-EXPIRAION-DATE without consulting system date or open_date, and posted 0.00 transactions create a 0.00 TCATBALF record.\",\"accounts\":[{\"acct_id\":20000000001,\"active\":\"Y\",\"curr_bal\":\"50.00\",\"credit_limit\":\"-50.00\",\"cash_credit_limit\":\"0.00\",\"open_date\":\"2022-07-15\",\"expiration_date\":\"2022-07-17\",\"reissue_date\":\"2022-07-16\",\"cyc_credit\":\"50.00\",\"cyc_debit\":\"0.00\"},{\"acct_id\":20000000002,\"active\":\"Y\",\"curr_bal\":\"0.00\",\"credit_limit\":\"0.00\",\"cash_credit_limit\":\"0.00\",\"open_date\":\"2022-07-20\",\"expiration_date\":\"2022-07-17\",\"reissue_date\":\"2022-07-21\",\"cyc_credit\":\"0.00\",\"cyc_debit\":\"0.00\"},{\"acct_id\":20000000003,\"active\":\"Y\",\"curr_bal\":\"0.00\",\"credit_limit\":\"100.00\",\"cash_credit_limit\":\"100.00\",\"open_date\":\"2022-01-01\",\"expiration_date\":\"2022-07-19\",\"reissue_date\":\"2022-01-01\",\"cyc_credit\":\"0.00\",\"cyc_debit\":\"0.00\"}],\"xrefs\":[{\"card_num\":\"5000111122220001\",\"cust_id\":200000001,\"acct_id\":20000000001},{\"card_num\":\"5000111122220002\",\"cust_id\":200000002,\"acct_id\":20000000002},{\"card_num\":\"5000111122220003\",\"cust_id\":200000003,\"acct_id\":20000000003}],\"tcatbals\":[],\"transactions\":[{\"tran_id\":\"DATE000000000001\",\"type_cd\":\"03\",\"cat_cd\":20,\"amount\":\"-60.00\",\"card_num\":\"5000111122220001\",\"orig_ts\":\"2022-07-10 12:00:00.000000\",\"desc\":\"Negative amount still over negative credit limit -50.00\"},{\"tran_id\":\"DATE000000000002\",\"type_cd\":\"03\",\"cat_cd\":20,\"amount\":\"-100.00\",\"card_num\":\"5000111122220001\",\"orig_ts\":\"2022-07-10 12:01:00.000000\",\"desc\":\"Posts despite orig_ts before open_date and expiry before clock\"},{\"tran_id\":\"DATE000000000003\",\"type_cd\":\"04\",\"cat_cd\":30,\"amount\":\"0.00\",\"card_num\":\"5000111122220002\",\"orig_ts\":\"2022-07-17 23:59:59.999999\",\"desc\":\"Zero amount on expiry date before clock creates 0.00 TCATBAL\"},{\"tran_id\":\"DATE000000000004\",\"type_cd\":\"04\",\"cat_cd\":30,\"amount\":\"0.00\",\"card_num\":\"5000111122220002\",\"orig_ts\":\"2022-07-18 00:00:00.000000\",\"desc\":\"Zero amount rejected 103 when orig_ts equals clock past expiry\"},{\"tran_id\":\"DATE000000000005\",\"type_cd\":\"05\",\"cat_cd\":40,\"amount\":\"10.00\",\"card_num\":\"5000111122220003\",\"orig_ts\":\"2022-07-20 00:00:00.000000\",\"desc\":\"Rejected 103 when expiry is after clock but before orig_ts\"}]},{\"id\":\"empty-daily-transaction-batch\",\"title\":\"Empty DALYTRAN input file with pre-existing master and balance records\",\"rationale\":\"Verifies EOF-before-first-record loop termination, clean creation of empty TRANFILE and DALYREJS outputs, preservation of existing ACCTFILE and TCATBALF state, and return code 0 rather than do-while phantom record processing or empty-input failure.\",\"business_rule\":\"When DALYTRAN contains zero records, the batch opens and closes all files cleanly, leaves account and category balances unchanged, produces empty posted and reject files, and exits with return code 0.\",\"accounts\":[{\"acct_id\":30000000001,\"active\":\"Y\",\"curr_bal\":\"125.50\",\"credit_limit\":\"1000.00\",\"cash_credit_limit\":\"500.00\",\"open_date\":\"2021-05-01\",\"expiration_date\":\"2024-05-31\",\"reissue_date\":\"2021-05-01\",\"cyc_credit\":\"150.00\",\"cyc_debit\":\"-24.50\"}],\"xrefs\":[{\"card_num\":\"6000111122220001\",\"cust_id\":300000001,\"acct_id\":30000000001}],\"tcatbals\":[{\"acct_id\":30000000001,\"type_cd\":\"01\",\"cat_cd\":10,\"balance\":\"125.50\"}],\"transactions\":[]}]}",
+ "data": {
+  "scenarios": [
+   {
+    "id": "multi-card-negative-cyc-debit-state",
+    "title": "Multiple cards on one account with negative cycle debit, sequential state carry, and zero-balance TCATBAL retention",
+    "rationale": "Exercises negative starting ACCT-CURR-CYC-DEBIT subtracted in WS-TEMP-BAL, two distinct cards resolving to the same account, intra-batch TCATBAL creation followed by updates down to 0.00 across cards, rejection of a zero-dollar transaction once prior postings push WS-TEMP-BAL over limit, and non-interference of ACCT-CURR-BAL in limit checks.",
+    "business_rule": "Projected cycle balance equals ACCT-CURR-CYC-CREDIT minus ACCT-CURR-CYC-DEBIT plus DALYTRAN-AMT across sequential transactions on any card linked to the account, and category balance records remain in TCATBALF even when updated to 0.00.",
+    "accounts": [
+     {
+      "acct_id": 10000000001,
+      "active": "Y",
+      "curr_bal": "200.00",
+      "credit_limit": "600.00",
+      "cash_credit_limit": "600.00",
+      "open_date": "2020-01-01",
+      "expiration_date": "2025-12-31",
+      "reissue_date": "2022-01-01",
+      "cyc_credit": "100.00",
+      "cyc_debit": "-400.00"
+     }
+    ],
+    "xrefs": [
+     {
+      "card_num": "4000111122220001",
+      "cust_id": 100000001,
+      "acct_id": 10000000001
+     },
+     {
+      "card_num": "4000111122220002",
+      "cust_id": 100000002,
+      "acct_id": 10000000001
+     }
+    ],
+    "tcatbals": [],
+    "transactions": [
+     {
+      "tran_id": "MULTI00000000001",
+      "type_cd": "02",
+      "cat_cd": 15,
+      "amount": "100.01",
+      "card_num": "4000111122220001",
+      "orig_ts": "2022-07-18 09:00:00.000000",
+      "desc": "Card 1 overlimit by 0.01 due to negative cyc_debit"
+     },
+     {
+      "tran_id": "MULTI00000000002",
+      "type_cd": "02",
+      "cat_cd": 15,
+      "amount": "100.00",
+      "card_num": "4000111122220001",
+      "orig_ts": "2022-07-18 09:01:00.000000",
+      "desc": "Card 1 posts at exact 600.00 limit and creates TCATBAL"
+     },
+     {
+      "tran_id": "MULTI00000000003",
+      "type_cd": "02",
+      "cat_cd": 15,
+      "amount": "-0.01",
+      "card_num": "4000111122220002",
+      "orig_ts": "2022-07-18 09:02:00.000000",
+      "desc": "Card 2 negative refund updates cyc_debit to -400.01"
+     },
+     {
+      "tran_id": "MULTI00000000004",
+      "type_cd": "02",
+      "cat_cd": 15,
+      "amount": "0.00",
+      "card_num": "4000111122220002",
+      "orig_ts": "2022-07-18 09:03:00.000000",
+      "desc": "Card 2 zero amount rejected 102 because 200 - (-400.01) > 600"
+     },
+     {
+      "tran_id": "MULTI00000000005",
+      "type_cd": "02",
+      "cat_cd": 15,
+      "amount": "-99.99",
+      "card_num": "4000111122220002",
+      "orig_ts": "2022-07-18 09:04:00.000000",
+      "desc": "Card 2 refund reduces TCATBAL to 0.00 without deleting record"
+     }
+    ]
+   },
+   {
+    "id": "negative-limit-zero-tcatbal-and-date-clock",
+    "title": "Negative credit limit, zero-amount TCATBAL creation, and expiration compared to orig_ts rather than system clock or open_date",
+    "rationale": "Catches rewrites that skip credit-limit validation on zero or negative amounts, skip creating a TCATBALF record when amount is 0.00, compare ACCT-EXPIRAION-DATE against FUNCTION CURRENT-DATE (2022-07-18) instead of DALYTRAN-ORIG-TS, or enforce ACCT-OPEN-DATE.",
+    "business_rule": "All transactions regardless of zero or negative sign undergo credit-limit and orig_ts expiration checks against ACCT-EXPIRAION-DATE without consulting system date or open_date, and posted 0.00 transactions create a 0.00 TCATBALF record.",
+    "accounts": [
+     {
+      "acct_id": 20000000001,
+      "active": "Y",
+      "curr_bal": "50.00",
+      "credit_limit": "-50.00",
+      "cash_credit_limit": "0.00",
+      "open_date": "2022-07-15",
+      "expiration_date": "2022-07-17",
+      "reissue_date": "2022-07-16",
+      "cyc_credit": "50.00",
+      "cyc_debit": "0.00"
+     },
+     {
+      "acct_id": 20000000002,
+      "active": "Y",
+      "curr_bal": "0.00",
+      "credit_limit": "0.00",
+      "cash_credit_limit": "0.00",
+      "open_date": "2022-07-20",
+      "expiration_date": "2022-07-17",
+      "reissue_date": "2022-07-21",
+      "cyc_credit": "0.00",
+      "cyc_debit": "0.00"
+     },
+     {
+      "acct_id": 20000000003,
+      "active": "Y",
+      "curr_bal": "0.00",
+      "credit_limit": "100.00",
+      "cash_credit_limit": "100.00",
+      "open_date": "2022-01-01",
+      "expiration_date": "2022-07-19",
+      "reissue_date": "2022-01-01",
+      "cyc_credit": "0.00",
+      "cyc_debit": "0.00"
+     }
+    ],
+    "xrefs": [
+     {
+      "card_num": "5000111122220001",
+      "cust_id": 200000001,
+      "acct_id": 20000000001
+     },
+     {
+      "card_num": "5000111122220002",
+      "cust_id": 200000002,
+      "acct_id": 20000000002
+     },
+     {
+      "card_num": "5000111122220003",
+      "cust_id": 200000003,
+      "acct_id": 20000000003
+     }
+    ],
+    "tcatbals": [],
+    "transactions": [
+     {
+      "tran_id": "DATE000000000001",
+      "type_cd": "03",
+      "cat_cd": 20,
+      "amount": "-60.00",
+      "card_num": "5000111122220001",
+      "orig_ts": "2022-07-10 12:00:00.000000",
+      "desc": "Negative amount still over negative credit limit -50.00"
+     },
+     {
+      "tran_id": "DATE000000000002",
+      "type_cd": "03",
+      "cat_cd": 20,
+      "amount": "-100.00",
+      "card_num": "5000111122220001",
+      "orig_ts": "2022-07-10 12:01:00.000000",
+      "desc": "Posts despite orig_ts before open_date and expiry before clock"
+     },
+     {
+      "tran_id": "DATE000000000003",
+      "type_cd": "04",
+      "cat_cd": 30,
+      "amount": "0.00",
+      "card_num": "5000111122220002",
+      "orig_ts": "2022-07-17 23:59:59.999999",
+      "desc": "Zero amount on expiry date before clock creates 0.00 TCATBAL"
+     },
+     {
+      "tran_id": "DATE000000000004",
+      "type_cd": "04",
+      "cat_cd": 30,
+      "amount": "0.00",
+      "card_num": "5000111122220002",
+      "orig_ts": "2022-07-18 00:00:00.000000",
+      "desc": "Zero amount rejected 103 when orig_ts equals clock past expiry"
+     },
+     {
+      "tran_id": "DATE000000000005",
+      "type_cd": "05",
+      "cat_cd": 40,
+      "amount": "10.00",
+      "card_num": "5000111122220003",
+      "orig_ts": "2022-07-20 00:00:00.000000",
+      "desc": "Rejected 103 when expiry is after clock but before orig_ts"
+     }
+    ]
+   },
+   {
+    "id": "empty-daily-transaction-batch",
+    "title": "Empty DALYTRAN input file with pre-existing master and balance records",
+    "rationale": "Verifies EOF-before-first-record loop termination, clean creation of empty TRANFILE and DALYREJS outputs, preservation of existing ACCTFILE and TCATBALF state, and return code 0 rather than do-while phantom record processing or empty-input failure.",
+    "business_rule": "When DALYTRAN contains zero records, the batch opens and closes all files cleanly, leaves account and category balances unchanged, produces empty posted and reject files, and exits with return code 0.",
+    "accounts": [
+     {
+      "acct_id": 30000000001,
+      "active": "Y",
+      "curr_bal": "125.50",
+      "credit_limit": "1000.00",
+      "cash_credit_limit": "500.00",
+      "open_date": "2021-05-01",
+      "expiration_date": "2024-05-31",
+      "reissue_date": "2021-05-01",
+      "cyc_credit": "150.00",
+      "cyc_debit": "-24.50"
+     }
+    ],
+    "xrefs": [
+     {
+      "card_num": "6000111122220001",
+      "cust_id": 300000001,
+      "acct_id": 30000000001
+     }
+    ],
+    "tcatbals": [
+     {
+      "acct_id": 30000000001,
+      "type_cd": "01",
+      "cat_cd": 10,
+      "balance": "125.50"
+     }
+    ],
+    "transactions": []
+   }
+  ]
+ },
+ "parse_error": null,
+ "usage": {
+  "initial_input_tokens": 15774,
+  "input_tokens_by_modality": [
+   {
+    "modality": "text",
+    "tokens": 15774
+   }
+  ],
+  "output_tokens_by_modality": [
+   {
+    "modality": "text",
+    "tokens": 2629
+   }
+  ],
+  "total_cached_tokens": 0,
+  "total_input_tokens": 15774,
+  "total_output_tokens": 2629,
+  "total_thought_tokens": 22894,
+  "total_tokens": 41297,
+  "total_tool_use_tokens": 0
+ },
+ "latency_s": 86.78,
+ "attempts": 1,
+ "cached": false
+}

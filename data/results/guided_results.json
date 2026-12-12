@@ -1,0 +1,160 @@
+{
+ "M17": {
+  "mutant": "M17",
+  "status": "killed",
+  "rounds": 1,
+  "requests": [
+   "4562d20d2161347c8e00"
+  ],
+  "scenarios": [
+   "G-M17-r1-1"
+  ],
+  "equivalence_hypothesis": null,
+  "evidence": [
+   {
+    "surface": "RC",
+    "detail": "return code 4 -> 0",
+    "expected": 4,
+    "actual": 0
+   },
+   {
+    "surface": "TRANFILE",
+    "detail": "0 records -> 1 records",
+    "expected": 0,
+    "actual": 1
+   },
+   {
+    "surface": "DALYREJS",
+    "detail": "1 records -> 0 records",
+    "expected": 1,
+    "actual": 0
+   }
+  ]
+ },
+ "M08": {
+  "mutant": "M08",
+  "status": "unresolved",
+  "rounds": 2,
+  "requests": [
+   "2d7683f41913d4c449f8",
+   "da0d15d8b9ad9ddba891"
+  ],
+  "scenarios": [],
+  "equivalence_hypothesis": "The only input value for which DALYTRAN-AMT >= 0 and DALYTRAN-AMT > 0 take different branches is DALYTRAN-AMT = 0. In both branches, the statement adds DALYTRAN-AMT (0.00) to a PIC S9(10)V99 account cycle field (ACCT-CURR-CYC-CREDIT vs ACCT-CURR-CYC-DEBIT), which is an identity operation that leaves all fields of ACCOUNT-RECORD and all other outputs identical.",
+  "equivalence_votes": 2
+ },
+ "S006": {
+  "mutant": "S006",
+  "status": "unresolved",
+  "rounds": 2,
+  "requests": [
+   "4eb4b601197053deab6d",
+   "19b6bb3004b4546e9241"
+  ],
+  "scenarios": [],
+  "equivalence_hypothesis": "WS-TRANSACTION-COUNT is only used in a SYSOUT DISPLAY statement at line 227 and is never written to any output file (TRANFILE, DALYREJS, ACCTFILE, TCATBALF), never affects RETURN-CODE (which depends only on WS-REJECT-COUNT at line 229), and never affects control flow or abend behavior. Therefore, no input can cause a difference in the observed outputs.",
+  "equivalence_votes": 2
+ },
+ "S005": {
+  "mutant": "S005",
+  "status": "unresolved",
+  "rounds": 2,
+  "requests": [
+   "59af381c55c60e3345d6",
+   "c0ed09fa18772d6a4713"
+  ],
+  "scenarios": [],
+  "equivalence_hypothesis": "WS-TRANSACTION-COUNT only flows to a SYSOUT DISPLAY statement at line 227 and never influences any observed output (TRANFILE, DALYREJS, ACCTFILE, TCATBALF, or RETURN-CODE). Under the observed outputs specification, the mutated program is observationally equivalent to the original for all inputs.",
+  "equivalence_votes": 2
+ },
+ "S008": {
+  "mutant": "S008",
+  "status": "unresolved",
+  "rounds": 2,
+  "requests": [
+   "d47599a9d13c5b2a4772",
+   "9c15b086341da890bdb3"
+  ],
+  "scenarios": [],
+  "equivalence_hypothesis": "No input can produce different observable output because WS-VALIDATION-FAIL-REASON-DESC is dead before line 209: whenever WS-VALIDATION-FAIL-REASON becomes non-zero so that 2500-WRITE-REJECT-REC writes WS-VALIDATION-TRAILER to DALYREJS, the failing validation branch in 1500-VALIDATE-TRAN has already completely overwritten all 76 bytes of WS-VALIDATION-FAIL-REASON-DESC with a space-padded literal, and when validation succeeds WS-VALIDATION-FAIL-REASON-DESC is never read.",
+  "equivalence_votes": 2
+ },
+ "S015": {
+  "mutant": "S015",
+  "status": "unresolved",
+  "rounds": 2,
+  "requests": [
+   "e0d667a24ba3fa269dae",
+   "28dc58f597b48aaa36a5"
+  ],
+  "scenarios": [],
+  "equivalence_hypothesis": "DALYTRAN-FILE is opened INPUT and never reopened or written to; 9000-DALYTRAN-CLOSE only sets DALYTRAN-STATUS (unused afterwards) and APPL-RESULT (immediately overwritten at line 601 by 9100-TRANFILE-CLOSE), and abends only on a non-00 close status which cannot be triggered by record contents in DALYTRAN, XREFFILE, ACCTFILE, or TCATBALF. At GOBACK, the runtime closes any remaining open input handles without altering any output files or RETURN-CODE.",
+  "equivalence_votes": 2
+ },
+ "S016": {
+  "mutant": "S016",
+  "status": "unresolved",
+  "rounds": 2,
+  "requests": [
+   "f01a23440d075e483842",
+   "02fb017d94f6b3c17dc3"
+  ],
+  "scenarios": [],
+  "equivalence_hypothesis": "No input dataset (accounts, xrefs, tcatbals, or transactions) can cause CLOSE TRANSACT-FILE in 9100-TRANFILE-CLOSE to fail with a non-'00' status after OPEN OUTPUT and all WRITEs succeeded, and the runtime implicitly closes and flushes TRANSACT-FILE at GOBACK without affecting any output file contents or RETURN-CODE.",
+  "equivalence_votes": 2
+ },
+ "S017": {
+  "mutant": "S017",
+  "status": "gemini_unavailable",
+  "rounds": 2,
+  "requests": [
+   "f0b452cd129b8554a270"
+  ],
+  "scenarios": [],
+  "equivalence_hypothesis": "XREF-FILE is opened INPUT and only read randomly; omitting 9200-XREFFILE-CLOSE right before closing the remaining files and executing GOBACK does not alter any output files, balances, counters, or RETURN-CODE for any valid dataset, and any overwritten APPL-RESULT is immediately reset in 9300-DALYREJS-CLOSE.",
+  "equivalence_votes": 1,
+  "error": "daily Gemini quota exhausted: Error code: 429 - {'error': {'message': 'Rate limit exceeded for model gemini-4-hydrogen (limit: 20 requests per day on Free Tier). Please retry in 17h30m28s or upgrade your tier at https://ai.dev/rat"
+ },
+ "S018": {
+  "mutant": "S018",
+  "status": "unresolved",
+  "rounds": 2,
+  "requests": [
+   "acebe2926befd30e4927",
+   "4cc64d17595e1a6816a4"
+  ],
+  "scenarios": [],
+  "equivalence_hypothesis": "Skipping 9300-DALYREJS-CLOSE only omits an explicit CLOSE on the sequential output file DALYREJS-FILE and its error check; on GOBACK the COBOL runtime automatically flushes and closes open files, and no input data (accounts, xrefs, tcatbals, or transactions) can cause a sequential output file CLOSE to return a non-00 status or change any output file, counter, or return code.",
+  "equivalence_votes": 2
+ },
+ "S019": {
+  "mutant": "S019",
+  "status": "unresolved",
+  "rounds": 2,
+  "requests": [
+   "17d4645d559d38597ae8",
+   "c1e953cc4101095eaacc"
+  ],
+  "scenarios": [],
+  "equivalence_hypothesis": "Under normal file I/O (where OPEN I-O succeeds and CLOSE returns status '00'), skipping 9400-ACCTFILE-CLOSE has no effect on any observed output because the COBOL runtime implicitly flushes and closes ACCOUNT-FILE at GOBACK, APPL-RESULT is immediately overwritten in 9500-TCATBALF-CLOSE, and no messages or return code changes occur on a successful close.",
+  "equivalence_votes": 2
+ },
+ "S020": {
+  "mutant": "S020",
+  "status": "gemini_unavailable",
+  "rounds": 1,
+  "requests": [],
+  "scenarios": [],
+  "equivalence_hypothesis": null,
+  "error": "Gemini request failed (other): [Errno -3] Temporary failure in name resolution"
+ },
+ "S079": {
+  "mutant": "S079",
+  "status": "gemini_unavailable",
+  "rounds": 1,
+  "requests": [],
+  "scenarios": [],
+  "equivalence_hypothesis": null,
+  "error": "Gemini request failed (other): [Errno -3] Temporary failure in name resolution"
+ }
+}

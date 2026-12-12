@@ -1,0 +1,980 @@
+[
+ {
+  "id": "R1-unknown-card",
+  "title": "Unknown card number",
+  "rationale": "Card not in the cross-reference file: expect reject 100.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4999999999999999",
+    "amount": "10.00",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R1-missing-account",
+  "title": "Card points to a missing account",
+  "rationale": "Card is cross-referenced to an account that does not exist: expect reject 101.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   },
+   {
+    "card_num": "4000000000009999",
+    "acct_id": 9999
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000009999",
+    "amount": "10.00",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R1-below-limit-before-expiry",
+  "title": "Amount below the limit, dated before expiry",
+  "rationale": "Decision table cell: amount 999.99 vs limit 1000.00; date 2025-12-30 vs expiry 2025-12-31.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "999.99",
+    "orig_ts": "2025-12-30 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R1-below-limit-on-expiry",
+  "title": "Amount below the limit, dated on expiry",
+  "rationale": "Decision table cell: amount 999.99 vs limit 1000.00; date 2025-12-31 vs expiry 2025-12-31.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "999.99",
+    "orig_ts": "2025-12-31 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R1-below-limit-after-expiry",
+  "title": "Amount below the limit, dated after expiry",
+  "rationale": "Decision table cell: amount 999.99 vs limit 1000.00; date 2026-01-01 vs expiry 2025-12-31.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "999.99",
+    "orig_ts": "2026-01-01 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R1-at-limit-before-expiry",
+  "title": "Amount at the limit, dated before expiry",
+  "rationale": "Decision table cell: amount 1000.00 vs limit 1000.00; date 2025-12-30 vs expiry 2025-12-31.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "1000.00",
+    "orig_ts": "2025-12-30 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R1-at-limit-on-expiry",
+  "title": "Amount at the limit, dated on expiry",
+  "rationale": "Decision table cell: amount 1000.00 vs limit 1000.00; date 2025-12-31 vs expiry 2025-12-31.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "1000.00",
+    "orig_ts": "2025-12-31 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R1-at-limit-after-expiry",
+  "title": "Amount at the limit, dated after expiry",
+  "rationale": "Decision table cell: amount 1000.00 vs limit 1000.00; date 2026-01-01 vs expiry 2025-12-31.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "1000.00",
+    "orig_ts": "2026-01-01 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R1-above-limit-before-expiry",
+  "title": "Amount above the limit, dated before expiry",
+  "rationale": "Decision table cell: amount 1000.01 vs limit 1000.00; date 2025-12-30 vs expiry 2025-12-31.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "1000.01",
+    "orig_ts": "2025-12-30 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R1-above-limit-on-expiry",
+  "title": "Amount above the limit, dated on expiry",
+  "rationale": "Decision table cell: amount 1000.01 vs limit 1000.00; date 2025-12-31 vs expiry 2025-12-31.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "1000.01",
+    "orig_ts": "2025-12-31 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R1-above-limit-after-expiry",
+  "title": "Amount above the limit, dated after expiry",
+  "rationale": "Decision table cell: amount 1000.01 vs limit 1000.00; date 2026-01-01 vs expiry 2025-12-31.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "1000.01",
+    "orig_ts": "2026-01-01 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R3-positive-amount",
+  "title": "Positive amount",
+  "rationale": "Sign handling of the amount and the cycle credit/debit buckets.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "25.00",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R3-negative-amount",
+  "title": "Negative amount",
+  "rationale": "Sign handling of the amount and the cycle credit/debit buckets.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "-25.00",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R3-zero-amount",
+  "title": "Zero amount",
+  "rationale": "Sign handling of the amount and the cycle credit/debit buckets.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "0.00",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R4-max-positive",
+  "title": "Largest positive amount",
+  "rationale": "Amount at its PIC limit (S9(9)V99) on an account with the largest credit limit.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "9999999999.99",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "999999999.99",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R4-max-negative",
+  "title": "Largest negative amount",
+  "rationale": "Most negative amount the field allows.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "9999999999.99",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "-999999999.99",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R5-existing-category",
+  "title": "Posting to an existing category balance",
+  "rationale": "Category balance record exists: expect it to be updated.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "30.00",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R5-new-category",
+  "title": "Posting to a category with no balance record",
+  "rationale": "No balance record for category 2: expect one to be created.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000.00",
+    "expiration_date": "2025-12-31",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1001
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "50.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001001",
+    "amount": "30.00",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 2
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ },
+ {
+  "id": "R6-random-batch",
+  "title": "Seeded random batch of 20 transactions",
+  "rationale": "Classic random testing: mixed cards, amounts, dates, types and categories.",
+  "accounts": [
+   {
+    "acct_id": 1001,
+    "credit_limit": "1000",
+    "expiration_date": "2022-06-30",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   },
+   {
+    "acct_id": 1002,
+    "credit_limit": "1000",
+    "expiration_date": "2022-06-30",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   },
+   {
+    "acct_id": 1003,
+    "credit_limit": "500",
+    "expiration_date": "2022-06-30",
+    "curr_bal": "0.00",
+    "cyc_credit": "0.00",
+    "cyc_debit": "0.00"
+   }
+  ],
+  "xrefs": [
+   {
+    "card_num": "4000000000001000",
+    "acct_id": 1001
+   },
+   {
+    "card_num": "4000000000001001",
+    "acct_id": 1002
+   },
+   {
+    "card_num": "4000000000001002",
+    "acct_id": 1003
+   }
+  ],
+  "tcatbals": [
+   {
+    "acct_id": 1001,
+    "type_cd": "01",
+    "cat_cd": 1,
+    "balance": "100.00"
+   }
+  ],
+  "transactions": [
+   {
+    "tran_id": "T000000000000001",
+    "card_num": "4000000000001002",
+    "amount": "1027.74",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   },
+   {
+    "tran_id": "T000000000000002",
+    "card_num": "4000000000001000",
+    "amount": "636.77",
+    "orig_ts": "2022-07-01 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   },
+   {
+    "tran_id": "T000000000000003",
+    "card_num": "4000000000001000",
+    "amount": "944.53",
+    "orig_ts": "2022-07-01 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 3
+   },
+   {
+    "tran_id": "T000000000000004",
+    "card_num": "4000000000001000",
+    "amount": "85.20",
+    "orig_ts": "2022-07-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 3
+   },
+   {
+    "tran_id": "T000000000000005",
+    "card_num": "4999999999999999",
+    "amount": "-370.01",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 3
+   },
+   {
+    "tran_id": "T000000000000006",
+    "card_num": "4000000000001001",
+    "amount": "259.19",
+    "orig_ts": "2022-07-01 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 3
+   },
+   {
+    "tran_id": "T000000000000007",
+    "card_num": "4000000000001000",
+    "amount": "996.61",
+    "orig_ts": "2022-07-01 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   },
+   {
+    "tran_id": "T000000000000008",
+    "card_num": "4000000000001001",
+    "amount": "476.21",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 3
+   },
+   {
+    "tran_id": "T000000000000009",
+    "card_num": "4000000000001000",
+    "amount": "1122.69",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "02",
+    "cat_cd": 3
+   },
+   {
+    "tran_id": "T000000000000010",
+    "card_num": "4999999999999999",
+    "amount": "323.51",
+    "orig_ts": "2022-07-01 10:00:00.000000",
+    "type_cd": "02",
+    "cat_cd": 2
+   },
+   {
+    "tran_id": "T000000000000011",
+    "card_num": "4000000000001002",
+    "amount": "151.23",
+    "orig_ts": "2022-06-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   },
+   {
+    "tran_id": "T000000000000012",
+    "card_num": "4000000000001002",
+    "amount": "876.77",
+    "orig_ts": "2022-07-01 10:00:00.000000",
+    "type_cd": "02",
+    "cat_cd": 3
+   },
+   {
+    "tran_id": "T000000000000013",
+    "card_num": "4999999999999999",
+    "amount": "254.81",
+    "orig_ts": "2022-07-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   },
+   {
+    "tran_id": "T000000000000014",
+    "card_num": "4999999999999999",
+    "amount": "-67.57",
+    "orig_ts": "2022-07-01 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 2
+   },
+   {
+    "tran_id": "T000000000000015",
+    "card_num": "4999999999999999",
+    "amount": "-397.23",
+    "orig_ts": "2022-07-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 3
+   },
+   {
+    "tran_id": "T000000000000016",
+    "card_num": "4000000000001002",
+    "amount": "391.61",
+    "orig_ts": "2022-07-15 10:00:00.000000",
+    "type_cd": "02",
+    "cat_cd": 3
+   },
+   {
+    "tran_id": "T000000000000017",
+    "card_num": "4999999999999999",
+    "amount": "1020.16",
+    "orig_ts": "2022-07-01 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   },
+   {
+    "tran_id": "T000000000000018",
+    "card_num": "4000000000001002",
+    "amount": "742.82",
+    "orig_ts": "2022-07-15 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 1
+   },
+   {
+    "tran_id": "T000000000000019",
+    "card_num": "4000000000001002",
+    "amount": "1196.40",
+    "orig_ts": "2022-07-15 10:00:00.000000",
+    "type_cd": "02",
+    "cat_cd": 2
+   },
+   {
+    "tran_id": "T000000000000020",
+    "card_num": "4999999999999999",
+    "amount": "1252.83",
+    "orig_ts": "2022-07-01 10:00:00.000000",
+    "type_cd": "01",
+    "cat_cd": 2
+   }
+  ],
+  "origin": "rule",
+  "targets": [],
+  "business_rule": ""
+ }
+]

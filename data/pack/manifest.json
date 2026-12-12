@@ -1,0 +1,167 @@
+{
+ "program": "CBTRN02C",
+ "runtime_profile": "18e3574bbf10",
+ "clock": "2022071800000000",
+ "scenarios": [
+  {
+   "id": "sample",
+   "title": "CardDemo stock sample data",
+   "origin": "sample",
+   "rationale": "The data shipped with CardDemo: what a team would test with by default.",
+   "content_hash": "7711697277a23daa",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R1-unknown-card",
+   "title": "Unknown card number",
+   "origin": "rule",
+   "rationale": "Card not in the cross-reference file: expect reject 100.",
+   "content_hash": "3cacea86a318e978",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R1-missing-account",
+   "title": "Card points to a missing account",
+   "origin": "rule",
+   "rationale": "Card is cross-referenced to an account that does not exist: expect reject 101.",
+   "content_hash": "4529bffd88340e74",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R1-below-limit-before-expiry",
+   "title": "Amount below the limit, dated before expiry",
+   "origin": "rule",
+   "rationale": "Decision table cell: amount 999.99 vs limit 1000.00; date 2025-12-30 vs expiry 2025-12-31.",
+   "content_hash": "e273d73ae4ac0872",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R1-below-limit-on-expiry",
+   "title": "Amount below the limit, dated on expiry",
+   "origin": "rule",
+   "rationale": "Decision table cell: amount 999.99 vs limit 1000.00; date 2025-12-31 vs expiry 2025-12-31.",
+   "content_hash": "27ae9bd1ea303465",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R1-below-limit-after-expiry",
+   "title": "Amount below the limit, dated after expiry",
+   "origin": "rule",
+   "rationale": "Decision table cell: amount 999.99 vs limit 1000.00; date 2026-01-01 vs expiry 2025-12-31.",
+   "content_hash": "b230dd6c2ed85e0d",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R1-at-limit-before-expiry",
+   "title": "Amount at the limit, dated before expiry",
+   "origin": "rule",
+   "rationale": "Decision table cell: amount 1000.00 vs limit 1000.00; date 2025-12-30 vs expiry 2025-12-31.",
+   "content_hash": "aa6b671b2c607094",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R1-at-limit-on-expiry",
+   "title": "Amount at the limit, dated on expiry",
+   "origin": "rule",
+   "rationale": "Decision table cell: amount 1000.00 vs limit 1000.00; date 2025-12-31 vs expiry 2025-12-31.",
+   "content_hash": "b8dd528ae342edf5",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R1-at-limit-after-expiry",
+   "title": "Amount at the limit, dated after expiry",
+   "origin": "rule",
+   "rationale": "Decision table cell: amount 1000.00 vs limit 1000.00; date 2026-01-01 vs expiry 2025-12-31.",
+   "content_hash": "536a6419f83ee89d",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R1-above-limit-before-expiry",
+   "title": "Amount above the limit, dated before expiry",
+   "origin": "rule",
+   "rationale": "Decision table cell: amount 1000.01 vs limit 1000.00; date 2025-12-30 vs expiry 2025-12-31.",
+   "content_hash": "ffcb94d04e5e18a3",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R1-above-limit-on-expiry",
+   "title": "Amount above the limit, dated on expiry",
+   "origin": "rule",
+   "rationale": "Decision table cell: amount 1000.01 vs limit 1000.00; date 2025-12-31 vs expiry 2025-12-31.",
+   "content_hash": "4faab3359a4f0d8d",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R1-above-limit-after-expiry",
+   "title": "Amount above the limit, dated after expiry",
+   "origin": "rule",
+   "rationale": "Decision table cell: amount 1000.01 vs limit 1000.00; date 2026-01-01 vs expiry 2025-12-31.",
+   "content_hash": "2da98708570a5973",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R3-positive-amount",
+   "title": "Positive amount",
+   "origin": "rule",
+   "rationale": "Sign handling of the amount and the cycle credit/debit buckets.",
+   "content_hash": "5685e8ca2b38ead3",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R3-negative-amount",
+   "title": "Negative amount",
+   "origin": "rule",
+   "rationale": "Sign handling of the amount and the cycle credit/debit buckets.",
+   "content_hash": "744a49d0ae01f09d",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R3-zero-amount",
+   "title": "Zero amount",
+   "origin": "rule",
+   "rationale": "Sign handling of the amount and the cycle credit/debit buckets.",
+   "content_hash": "d81aede38fd2dcba",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R4-max-positive",
+   "title": "Largest positive amount",
+   "origin": "rule",
+   "rationale": "Amount at its PIC limit (S9(9)V99) on an account with the largest credit limit.",
+   "content_hash": "2504f90123332fac",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R4-max-negative",
+   "title": "Largest negative amount",
+   "origin": "rule",
+   "rationale": "Most negative amount the field allows.",
+   "content_hash": "d0229976b7f870f2",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R5-existing-category",
+   "title": "Posting to an existing category balance",
+   "origin": "rule",
+   "rationale": "Category balance record exists: expect it to be updated.",
+   "content_hash": "3623c38fd809094b",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R5-new-category",
+   "title": "Posting to a category with no balance record",
+   "origin": "rule",
+   "rationale": "No balance record for category 2: expect one to be created.",
+   "content_hash": "6d820664e2a1b06a",
+   "expected_status": "ok"
+  },
+  {
+   "id": "R6-random-batch",
+   "title": "Seeded random batch of 20 transactions",
+   "origin": "rule",
+   "rationale": "Classic random testing: mixed cards, amounts, dates, types and categories.",
+   "content_hash": "a133deee33930036",
+   "expected_status": "ok"
+  }
+ ]
+}
