@@ -49,6 +49,7 @@ original and the faulty program, and a human approves only tests with a proven, 
 Inside WSL Ubuntu (or Linux):
 
 ```bash
+git clone https://github.com/Rahul-Araganji/Mutiny.git && cd Mutiny
 bash setup_wsl.sh                    # GnuCOBOL 3.2 + BDB, pinned CardDemo harness, Python venv, gate 1
 # put GEMINI_API_KEY=... in .env
 bash mutiny.sh baseline              # freeze the rule suite
