@@ -1,0 +1,124 @@
+{
+ "request_id": "d6ec381de55a21acb88e",
+ "purpose": "live:M17",
+ "model": "gemini-4-hydrogen",
+ "model_version": "gemini-4-hydrogen",
+ "temperature": 0.4,
+ "text": "{\"analysis\":\"Reach: Every transaction whose card number is found in XREFFILE and whose account is found in ACCTFILE reaches 1500-B-LOOKUP-ACCT line 403, where WS-TEMP-BAL is computed as ACCT-CURR-CYC-CREDIT - ACCT-CURR-CYC-DEBIT + DALYTRAN-AMT. Infect: Shrinking WS-TEMP-BAL from PIC S9(09)V99 to PIC S9(07)V99 drops the two most significant integer digits whenever the true projected balance has magnitude >= 10,000,000.00 (8 or 9 integer digits). Because COMPUTE has no ON SIZE ERROR, the high-order digits are silently truncated modulo 10,000,000.00. Propagate: Line 407 compares ACCT-CREDIT-LIMIT >= WS-TEMP-BAL. When ACCT-CREDIT-LIMIT is at least 10,000,000.00 and the true projected balance exceeds ACCT-CREDIT-LIMIT while the truncated value is <= ACCT-CREDIT-LIMIT, the original program rejects the transaction with reason 102 (writing DALYREJS, leaving TRANFILE/ACCTFILE/TCATBALF unchanged, and returning RC=4), whereas the changed program treats the transaction as within limit and posts it (writing TRANFILE, updating ACCTFILE and TCATBALF, leaving DALYREJS empty, and returning RC=0).\",\"may_be_equivalent\":false,\"scenarios\":[{\"id\":\"SCEN-WS-TEMP-BAL-TRUNC-01\",\"title\":\"Eight-digit projected balance truncated to zero bypasses credit limit check\",\"rationale\":\"With credit_limit=15000000.00, cyc_credit=10000000.00, cyc_debit=0.00, and amount=10000000.00, the true WS-TEMP-BAL is 20000000.00 (> 15000000.00), so the original program rejects with reason 102 and RC=4. Under PIC S9(07)V99, 20000000.00 silently truncates to 0.00 (<= 15000000.00), so the changed program posts the transaction and returns RC=0.\",\"business_rule\":\"Overlimit validation must preserve at least nine integer digits when comparing projected cycle balances against multi-million credit limits.\",\"accounts\":[{\"acct_id\":10000000001,\"active\":\"Y\",\"curr_bal\":\"10000000.00\",\"credit_limit\":\"15000000.00\",\"cash_credit_limit\":\"5000000.00\",\"open_date\":\"2020-01-01\",\"expiration_date\":\"2025-12-31\",\"reissue_date\":\"2024-01-01\",\"cyc_credit\":\"10000000.00\",\"cyc_debit\":\"0.00\"}],\"xrefs\":[{\"card_num\":\"4000123456789012\",\"cust_id\":100000001,\"acct_id\":10000000001}],\"tcatbals\":[],\"transactions\":[{\"tran_id\":\"TRAN000000000001\",\"type_cd\":\"01\",\"cat_cd\":1,\"amount\":\"10000000.00\",\"card_num\":\"4000123456789012\",\"orig_ts\":\"2022-07-18 10:00:00.000000\",\"desc\":\"HIGH VALUE PURCHASE\"}]},{\"id\":\"SCEN-WS-TEMP-BAL-TRUNC-02\",\"title\":\"Negative cycle debit plus credit and small transaction overflows 7 integer digits\",\"rationale\":\"With credit_limit=12000000.00, cyc_credit=5000000.00, cyc_debit=-8000000.00, and amount=1000000.00, the true WS-TEMP-BAL is 5000000.00 - (-8000000.00) + 1000000.00 = 14000000.00 (> 12000000.00), so the original program rejects with reason 102 and RC=4. Under PIC S9(07)V99, 14000000.00 silently truncates to 4000000.00 (<= 12000000.00), so the changed program posts the transaction and returns RC=0.\",\"business_rule\":\"Projected cycle balance combining cycle credits, negative cycle debits, and transaction amount must not truncate leading digits before checking the credit limit.\",\"accounts\":[{\"acct_id\":10000000002,\"active\":\"Y\",\"curr_bal\":\"13000000.00\",\"credit_limit\":\"12000000.00\",\"cash_credit_limit\":\"5000000.00\",\"open_date\":\"2020-01-01\",\"expiration_date\":\"2025-12-31\",\"reissue_date\":\"2024-01-01\",\"cyc_credit\":\"5000000.00\",\"cyc_debit\":\"-8000000.00\"}],\"xrefs\":[{\"card_num\":\"4000123456789013\",\"cust_id\":100000002,\"acct_id\":10000000002}],\"tcatbals\":[{\"acct_id\":10000000002,\"type_cd\":\"01\",\"cat_cd\":1,\"balance\":\"1000000.00\"}],\"transactions\":[{\"tran_id\":\"TRAN000000000002\",\"type_cd\":\"01\",\"cat_cd\":1,\"amount\":\"1000000.00\",\"card_num\":\"4000123456789013\",\"orig_ts\":\"2022-07-18 11:00:00.000000\",\"desc\":\"CYCLE DEBIT OVERLIMIT TEST\"}]}]}",
+ "data": {
+  "analysis": "Reach: Every transaction whose card number is found in XREFFILE and whose account is found in ACCTFILE reaches 1500-B-LOOKUP-ACCT line 403, where WS-TEMP-BAL is computed as ACCT-CURR-CYC-CREDIT - ACCT-CURR-CYC-DEBIT + DALYTRAN-AMT. Infect: Shrinking WS-TEMP-BAL from PIC S9(09)V99 to PIC S9(07)V99 drops the two most significant integer digits whenever the true projected balance has magnitude >= 10,000,000.00 (8 or 9 integer digits). Because COMPUTE has no ON SIZE ERROR, the high-order digits are silently truncated modulo 10,000,000.00. Propagate: Line 407 compares ACCT-CREDIT-LIMIT >= WS-TEMP-BAL. When ACCT-CREDIT-LIMIT is at least 10,000,000.00 and the true projected balance exceeds ACCT-CREDIT-LIMIT while the truncated value is <= ACCT-CREDIT-LIMIT, the original program rejects the transaction with reason 102 (writing DALYREJS, leaving TRANFILE/ACCTFILE/TCATBALF unchanged, and returning RC=4), whereas the changed program treats the transaction as within limit and posts it (writing TRANFILE, updating ACCTFILE and TCATBALF, leaving DALYREJS empty, and returning RC=0).",
+  "may_be_equivalent": false,
+  "scenarios": [
+   {
+    "id": "SCEN-WS-TEMP-BAL-TRUNC-01",
+    "title": "Eight-digit projected balance truncated to zero bypasses credit limit check",
+    "rationale": "With credit_limit=15000000.00, cyc_credit=10000000.00, cyc_debit=0.00, and amount=10000000.00, the true WS-TEMP-BAL is 20000000.00 (> 15000000.00), so the original program rejects with reason 102 and RC=4. Under PIC S9(07)V99, 20000000.00 silently truncates to 0.00 (<= 15000000.00), so the changed program posts the transaction and returns RC=0.",
+    "business_rule": "Overlimit validation must preserve at least nine integer digits when comparing projected cycle balances against multi-million credit limits.",
+    "accounts": [
+     {
+      "acct_id": 10000000001,
+      "active": "Y",
+      "curr_bal": "10000000.00",
+      "credit_limit": "15000000.00",
+      "cash_credit_limit": "5000000.00",
+      "open_date": "2020-01-01",
+      "expiration_date": "2025-12-31",
+      "reissue_date": "2024-01-01",
+      "cyc_credit": "10000000.00",
+      "cyc_debit": "0.00"
+     }
+    ],
+    "xrefs": [
+     {
+      "card_num": "4000123456789012",
+      "cust_id": 100000001,
+      "acct_id": 10000000001
+     }
+    ],
+    "tcatbals": [],
+    "transactions": [
+     {
+      "tran_id": "TRAN000000000001",
+      "type_cd": "01",
+      "cat_cd": 1,
+      "amount": "10000000.00",
+      "card_num": "4000123456789012",
+      "orig_ts": "2022-07-18 10:00:00.000000",
+      "desc": "HIGH VALUE PURCHASE"
+     }
+    ]
+   },
+   {
+    "id": "SCEN-WS-TEMP-BAL-TRUNC-02",
+    "title": "Negative cycle debit plus credit and small transaction overflows 7 integer digits",
+    "rationale": "With credit_limit=12000000.00, cyc_credit=5000000.00, cyc_debit=-8000000.00, and amount=1000000.00, the true WS-TEMP-BAL is 5000000.00 - (-8000000.00) + 1000000.00 = 14000000.00 (> 12000000.00), so the original program rejects with reason 102 and RC=4. Under PIC S9(07)V99, 14000000.00 silently truncates to 4000000.00 (<= 12000000.00), so the changed program posts the transaction and returns RC=0.",
+    "business_rule": "Projected cycle balance combining cycle credits, negative cycle debits, and transaction amount must not truncate leading digits before checking the credit limit.",
+    "accounts": [
+     {
+      "acct_id": 10000000002,
+      "active": "Y",
+      "curr_bal": "13000000.00",
+      "credit_limit": "12000000.00",
+      "cash_credit_limit": "5000000.00",
+      "open_date": "2020-01-01",
+      "expiration_date": "2025-12-31",
+      "reissue_date": "2024-01-01",
+      "cyc_credit": "5000000.00",
+      "cyc_debit": "-8000000.00"
+     }
+    ],
+    "xrefs": [
+     {
+      "card_num": "4000123456789013",
+      "cust_id": 100000002,
+      "acct_id": 10000000002
+     }
+    ],
+    "tcatbals": [
+     {
+      "acct_id": 10000000002,
+      "type_cd": "01",
+      "cat_cd": 1,
+      "balance": "1000000.00"
+     }
+    ],
+    "transactions": [
+     {
+      "tran_id": "TRAN000000000002",
+      "type_cd": "01",
+      "cat_cd": 1,
+      "amount": "1000000.00",
+      "card_num": "4000123456789013",
+      "orig_ts": "2022-07-18 11:00:00.000000",
+      "desc": "CYCLE DEBIT OVERLIMIT TEST"
+     }
+    ]
+   }
+  ]
+ },
+ "parse_error": null,
+ "usage": {
+  "initial_input_tokens": 15756,
+  "input_tokens_by_modality": [
+   {
+    "modality": "text",
+    "tokens": 15756
+   }
+  ],
+  "output_tokens_by_modality": [
+   {
+    "modality": "text",
+    "tokens": 1531
+   }
+  ],
+  "total_cached_tokens": 0,
+  "total_input_tokens": 15756,
+  "total_output_tokens": 1531,
+  "total_thought_tokens": 3414,
+  "total_tokens": 20701,
+  "total_tool_use_tokens": 0
+ },
+ "latency_s": 23.85,
+ "attempts": 1,
+ "cached": false
+}

@@ -38,7 +38,7 @@ original and the faulty program, and a human approves only tests with a proven, 
 - **Hunt:** Gemini reads both the COBOL and a candidate rewrite and proposes scenarios where they may
   differ. It still only writes data; the rewrite it reads is the team's code.
 - **Comparison arm:** the same model with no mutant information, so the report shows what mutation guidance
-  adds over generic AI help. The budgets differ (4 requests here, 18 for the guided arm) and are reported.
+  adds over generic AI help. The budgets differ (4 requests here, 23 for the guided arm) and are reported.
 - Every call is cached (`data/gemini_cache/`) and logged (`data/results/gemini_calls.jsonl`) with
   latency and token usage. `MUTINY_REPLAY=1` replays the evaluation offline from the cache.
 - Rate limits (429) back off with jitter under a deadline; daily-quota exhaustion stops cleanly and
@@ -64,7 +64,7 @@ bash review.sh                       # review screen on http://localhost:8501
 bash demo.sh                         # the Round 2 demo, replaying cached Gemini answers (no network)
 ```
 
-## Results so far (12 Dec 2026, GnuCOBOL 3.2, gemini-4-hydrogen)
+## Results so far (13 Dec 2026, GnuCOBOL 3.2, gemini-4-hydrogen)
 
 | Arm | Practice faults caught | Hidden faults caught | COBOL statements executed |
 |---|---|---|---|
@@ -72,11 +72,12 @@ bash demo.sh                         # the Round 2 demo, replaying cached Gemini
 | Strong rules only (19 scenarios) | 50/65 (77%) | 25/26 | 210/315 |
 | Baseline: sample + rules | 53/65 (82%) | 26/26 | 210/315 |
 | Baseline + Gemini, not told about the faults (4 requests) | **54/65 (83%)**, +M17 | 26/26 | 210/315 |
-| Baseline + Gemini, shown each surviving fault (18 requests) | **54/65 (83%)**, +M17 | 26/26 | 210/315 |
+| Baseline + Gemini, shown each surviving fault (23 requests) | **54/65 (83%)**, +M17 | 26/26 | 210/315 |
 
 - **Gemini adds one fault over strong rules, with or without guidance.** Showing Gemini the planted fault
   did not catch more than leaving it out. This is one run on one program, so it is not a general result.
-  What guidance did add: a reasoned argument for 8 survivors that no input can reveal them.
+  What guidance did add: a reasoned argument, given twice for each of the 11 survivors, that no input
+  can reveal them. A person still has to check those arguments.
 - **How M17 was caught, guided:** on its first request, Gemini reasoned that a
   working field shortened to 7 digits truncates a projected balance of 10,000,001.00 and built exactly that
   case. Executed: original rejects (RC 4), faulty version posts it (RC 0).
@@ -84,13 +85,12 @@ bash demo.sh                         # the Round 2 demo, replaying cached Gemini
   counter only printed to the job log; a zero amount added to either bucket). These stay "unresolved"
   until a human decides; they are not dropped from the score.
 - **The hidden set cannot show a gain**: the baseline already catches all 26. We report it anyway.
-- **Not finished:** Gemini gave only one opinion on S017 and none yet on S020 and S079 (daily quota).
 - **Gemini hunt, 1 request**: three scenarios where the Python rewrite and the COBOL disagree, all confirmed
   by execution, including a new one (an account balance of 9,999,999,990.00 + 50.00 becomes 40.00 in COBOL).
 - **Gemini's program summary** flagged the working-balance truncation, the wrong-status copy-paste slip and
   the duplicate-id path unprompted.
-- Free tier: 20 requests per day for this model; 24 answered requests took 12 s to 5 min each (median 48 s,
-  about 538,000 tokens in total, no cost). Full numbers: `data/results/report.md`, `data/results/gemini_calls.jsonl`.
+- Free tier: 20 requests per day for this model; 30 answered requests took 12 s to 5 min each (median 30 s,
+  about 653,000 tokens in total, no cost). Full numbers: `data/results/report.md`, `data/results/gemini_calls.jsonl`.
 
 ## How the score is kept honest
 

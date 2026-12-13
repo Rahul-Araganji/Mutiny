@@ -105,15 +105,15 @@
  },
  "S017": {
   "mutant": "S017",
-  "status": "gemini_unavailable",
+  "status": "unresolved",
   "rounds": 2,
   "requests": [
-   "f0b452cd129b8554a270"
+   "f0b452cd129b8554a270",
+   "47ab92b4fbe796d152f9"
   ],
   "scenarios": [],
-  "equivalence_hypothesis": "XREF-FILE is opened INPUT and only read randomly; omitting 9200-XREFFILE-CLOSE right before closing the remaining files and executing GOBACK does not alter any output files, balances, counters, or RETURN-CODE for any valid dataset, and any overwritten APPL-RESULT is immediately reset in 9300-DALYREJS-CLOSE.",
-  "equivalence_votes": 1,
-  "error": "daily Gemini quota exhausted: Error code: 429 - {'error': {'message': 'Rate limit exceeded for model gemini-4-hydrogen (limit: 20 requests per day on Free Tier). Please retry in 17h30m28s or upgrade your tier at https://ai.dev/rat"
+  "equivalence_hypothesis": "XREF-FILE is opened INPUT and never written to, and 9200-XREFFILE-CLOSE only checks XREFFILE-STATUS after CLOSE without modifying RETURN-CODE, counters, or any output file. Because CLOSING an open INPUT indexed file succeeds with status 00 for all valid datasets (and any prior status such as 23 from INVALID KEY is not inspected by 9200-XREFFILE-CLOSE unless CLOSE itself fails due to an external OS/I-O fault), no input dataset of accounts, xrefs, tcatbals, and transactions can cause the original and mutated programs to produce different outputs or return codes.",
+  "equivalence_votes": 2
  },
  "S018": {
   "mutant": "S018",
@@ -141,20 +141,26 @@
  },
  "S020": {
   "mutant": "S020",
-  "status": "gemini_unavailable",
-  "rounds": 1,
-  "requests": [],
+  "status": "unresolved",
+  "rounds": 2,
+  "requests": [
+   "bebad79233608489a90f",
+   "79519ffd2a89004464d6"
+  ],
   "scenarios": [],
-  "equivalence_hypothesis": null,
-  "error": "Gemini request failed (other): [Errno -3] Temporary failure in name resolution"
+  "equivalence_hypothesis": "No input record values in accounts, xrefs, tcatbals, or transactions can cause CLOSE TCATBAL-FILE to fail with a non-00 file status once the file was opened and used normally, and on normal status 00 the CLOSE paragraph modifies no state used before GOBACK while the COBOL runtime flushes and closes TCATBAL-FILE at program termination.",
+  "equivalence_votes": 2
  },
  "S079": {
   "mutant": "S079",
-  "status": "gemini_unavailable",
-  "rounds": 1,
-  "requests": [],
+  "status": "unresolved",
+  "rounds": 2,
+  "requests": [
+   "70084256f4393aef0180",
+   "aa3705a51a4f552f7a26"
+  ],
   "scenarios": [],
-  "equivalence_hypothesis": null,
-  "error": "Gemini request failed (other): [Errno -3] Temporary failure in name resolution"
+  "equivalence_hypothesis": "Equivalent for two independent reasons: (1) Unreachable: 2000-POST-TRANSACTION only executes after 1500-B-LOOKUP-ACCT successfully reads the account record with key XREF-ACCT-ID, and ACCT-ID is unchanged before REWRITE FD-ACCTFILE-REC FROM ACCOUNT-RECORD at line 554, so INVALID KEY cannot occur. (2) Dead store: WS-VALIDATION-FAIL-REASON is not read after line 211 before being reset to 0 on line 208 for the next transaction or ignored at EOF, so writing 109 to WS-VALIDATION-FAIL-REASON cannot affect DALYREJS, TRANFILE, ACCTFILE, TCATBALF, SYSOUT, or RETURN-CODE.",
+  "equivalence_votes": 2
  }
 }

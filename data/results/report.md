@@ -1,6 +1,6 @@
 # Mutiny evaluation - CBTRN02C
 
-Generated 2026-12-12 15:33 · runtime profile `18e3574bbf10` (GnuCOBOL 3.2, frozen clock) · model `gemini-4-hydrogen` · baseline `rules-v1` · split seed 2026
+Generated 2026-12-13 12:17 · runtime profile `18e3574bbf10` (GnuCOBOL 3.2, frozen clock) · model `gemini-4-hydrogen` · baseline `rules-v1` · split seed 2026
 
 Scores are raw: every eligible mutant stays in the denominator, including unresolved ones. Dev mutants are the ones Gemini was allowed to target; hidden mutants were never shown to it.
 
@@ -117,19 +117,20 @@ Scores are raw: every eligible mutant stays in the denominator, including unreso
 - **S008**: unresolved · 2 Gemini answer(s) · Gemini's equivalence hypothesis: No input can produce different observable output because WS-VALIDATION-FAIL-REASON-DESC is dead before line 209: whenever WS-VALIDATION-FAIL-REASON becomes non-
 - **S015**: unresolved · 2 Gemini answer(s) · Gemini's equivalence hypothesis: DALYTRAN-FILE is opened INPUT and never reopened or written to; 9000-DALYTRAN-CLOSE only sets DALYTRAN-STATUS (unused afterwards) and APPL-RESULT (immediately o
 - **S016**: unresolved · 2 Gemini answer(s) · Gemini's equivalence hypothesis: No input dataset (accounts, xrefs, tcatbals, or transactions) can cause CLOSE TRANSACT-FILE in 9100-TRANFILE-CLOSE to fail with a non-'00' status after OPEN OUT
-- **S017**: not finished (Gemini quota or network) · 1 Gemini answer(s) · Gemini's equivalence hypothesis: XREF-FILE is opened INPUT and only read randomly; omitting 9200-XREFFILE-CLOSE right before closing the remaining files and executing GOBACK does not alter any 
+- **S017**: unresolved · 2 Gemini answer(s) · Gemini's equivalence hypothesis: XREF-FILE is opened INPUT and never written to, and 9200-XREFFILE-CLOSE only checks XREFFILE-STATUS after CLOSE without modifying RETURN-CODE, counters, or any 
 - **S018**: unresolved · 2 Gemini answer(s) · Gemini's equivalence hypothesis: Skipping 9300-DALYREJS-CLOSE only omits an explicit CLOSE on the sequential output file DALYREJS-FILE and its error check; on GOBACK the COBOL runtime automatic
 - **S019**: unresolved · 2 Gemini answer(s) · Gemini's equivalence hypothesis: Under normal file I/O (where OPEN I-O succeeds and CLOSE returns status '00'), skipping 9400-ACCTFILE-CLOSE has no effect on any observed output because the COB
-- **S020**: not finished (Gemini quota or network) · 0 Gemini answer(s)
-- **S079**: not finished (Gemini quota or network) · 0 Gemini answer(s)
+- **S020**: unresolved · 2 Gemini answer(s) · Gemini's equivalence hypothesis: No input record values in accounts, xrefs, tcatbals, or transactions can cause CLOSE TCATBAL-FILE to fail with a non-00 file status once the file was opened and
+- **S079**: unresolved · 2 Gemini answer(s) · Gemini's equivalence hypothesis: Equivalent for two independent reasons: (1) Unreachable: 2000-POST-TRANSACTION only executes after 1500-B-LOOKUP-ACCT successfully reads the account record with
 
 ## Gemini usage (all calls logged, including failures and cache hits)
 
-- summary: calls_cache_hit=10.0, calls_ok=1.0, initial_input_tokens=12055.0, latency_s=207.3, total_cached_tokens=0.0, total_input_tokens=12055.0, total_output_tokens=2790.0, total_thought_tokens=4487.0, total_tokens=19332.0, total_tool_use_tokens=0.0
-- guided: calls_cache_hit=9.0, calls_error=8.0, calls_ok=18.0, initial_input_tokens=287126.0, latency_s=1084.5, total_cached_tokens=0.0, total_input_tokens=287126.0, total_output_tokens=17318.0, total_thought_tokens=39978.0, total_tokens=344422.0, total_tool_use_tokens=0.0
+- summary: calls_cache_hit=13.0, calls_ok=1.0, initial_input_tokens=12055.0, latency_s=207.3, total_cached_tokens=0.0, total_input_tokens=12055.0, total_output_tokens=2790.0, total_thought_tokens=4487.0, total_tokens=19332.0, total_tool_use_tokens=0.0
+- guided: calls_cache_hit=10.0, calls_error=8.0, calls_ok=23.0, initial_input_tokens=366992.0, latency_s=1170.6, total_cached_tokens=0.0, total_input_tokens=366992.0, total_output_tokens=21789.0, total_thought_tokens=50398.0, total_tokens=439179.0, total_tool_use_tokens=0.0
 - hunt: calls_ok=1.0, initial_input_tokens=16511.0, latency_s=131.0, total_cached_tokens=0.0, total_input_tokens=16511.0, total_output_tokens=2455.0, total_thought_tokens=6749.0, total_tokens=25715.0, total_tool_use_tokens=0.0
 - blind: calls_error=1.0, calls_ok=4.0, initial_input_tokens=62949.0, latency_s=309.8, total_cached_tokens=0.0, total_input_tokens=62949.0, total_output_tokens=10751.0, total_thought_tokens=74691.0, total_tokens=148391.0, total_tool_use_tokens=0.0
+- live: calls_error=1.0, calls_ok=1.0, initial_input_tokens=15756.0, latency_s=23.9, total_cached_tokens=0.0, total_input_tokens=15756.0, total_output_tokens=1531.0, total_thought_tokens=3414.0, total_tokens=20701.0, total_tool_use_tokens=0.0
 
 Excluded before scoring: S001 (compile_invalid), S007 (duplicate), S031 (duplicate), S033 (duplicate), S036 (duplicate), S059 (duplicate), S068 (duplicate), S069 (duplicate), S072 (duplicate), S073 (duplicate)
 
-Evaluation wall time: 8.7s. Results hold for GnuCOBOL 3.2 under the V2-Digital harness configuration; they are not a claim about IBM Enterprise COBOL.
+Evaluation wall time: 8.4s. Results hold for GnuCOBOL 3.2 under the V2-Digital harness configuration; they are not a claim about IBM Enterprise COBOL.

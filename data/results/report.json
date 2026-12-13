@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-12 15:33",
+ "generated": "2026-12-13 12:17",
  "runtime_profile": "18e3574bbf10",
  "model": "gemini-4-hydrogen",
  "baseline_version": "rules-v1",
@@ -1936,20 +1936,20 @@
    "total_thought_tokens": 4487.0,
    "total_tokens": 19332.0,
    "total_tool_use_tokens": 0.0,
-   "calls_cache_hit": 10.0
+   "calls_cache_hit": 13.0
   },
   "guided": {
-   "calls_ok": 18.0,
-   "latency_s": 1084.5300000000002,
-   "initial_input_tokens": 287126.0,
+   "calls_ok": 23.0,
+   "latency_s": 1170.6300000000003,
+   "initial_input_tokens": 366992.0,
    "total_cached_tokens": 0.0,
-   "total_input_tokens": 287126.0,
-   "total_output_tokens": 17318.0,
-   "total_thought_tokens": 39978.0,
-   "total_tokens": 344422.0,
+   "total_input_tokens": 366992.0,
+   "total_output_tokens": 21789.0,
+   "total_thought_tokens": 50398.0,
+   "total_tokens": 439179.0,
    "total_tool_use_tokens": 0.0,
    "calls_error": 8.0,
-   "calls_cache_hit": 9.0
+   "calls_cache_hit": 10.0
   },
   "hunt": {
    "calls_ok": 1.0,
@@ -1972,6 +1972,18 @@
    "total_output_tokens": 10751.0,
    "total_thought_tokens": 74691.0,
    "total_tokens": 148391.0,
+   "total_tool_use_tokens": 0.0
+  },
+  "live": {
+   "calls_error": 1.0,
+   "calls_ok": 1.0,
+   "latency_s": 23.85,
+   "initial_input_tokens": 15756.0,
+   "total_cached_tokens": 0.0,
+   "total_input_tokens": 15756.0,
+   "total_output_tokens": 1531.0,
+   "total_thought_tokens": 3414.0,
+   "total_tokens": 20701.0,
    "total_tool_use_tokens": 0.0
   }
  },
@@ -2082,15 +2094,15 @@
   },
   "S017": {
    "mutant": "S017",
-   "status": "gemini_unavailable",
+   "status": "unresolved",
    "rounds": 2,
    "requests": [
-    "f0b452cd129b8554a270"
+    "f0b452cd129b8554a270",
+    "47ab92b4fbe796d152f9"
    ],
    "scenarios": [],
-   "equivalence_hypothesis": "XREF-FILE is opened INPUT and only read randomly; omitting 9200-XREFFILE-CLOSE right before closing the remaining files and executing GOBACK does not alter any output files, balances, counters, or RETURN-CODE for any valid dataset, and any overwritten APPL-RESULT is immediately reset in 9300-DALYREJS-CLOSE.",
-   "equivalence_votes": 1,
-   "error": "daily Gemini quota exhausted: Error code: 429 - {'error': {'message': 'Rate limit exceeded for model gemini-4-hydrogen (limit: 20 requests per day on Free Tier). Please retry in 17h30m28s or upgrade your tier at https://ai.dev/rat"
+   "equivalence_hypothesis": "XREF-FILE is opened INPUT and never written to, and 9200-XREFFILE-CLOSE only checks XREFFILE-STATUS after CLOSE without modifying RETURN-CODE, counters, or any output file. Because CLOSING an open INPUT indexed file succeeds with status 00 for all valid datasets (and any prior status such as 23 from INVALID KEY is not inspected by 9200-XREFFILE-CLOSE unless CLOSE itself fails due to an external OS/I-O fault), no input dataset of accounts, xrefs, tcatbals, and transactions can cause the original and mutated programs to produce different outputs or return codes.",
+   "equivalence_votes": 2
   },
   "S018": {
    "mutant": "S018",
@@ -2118,21 +2130,27 @@
   },
   "S020": {
    "mutant": "S020",
-   "status": "gemini_unavailable",
-   "rounds": 1,
-   "requests": [],
+   "status": "unresolved",
+   "rounds": 2,
+   "requests": [
+    "bebad79233608489a90f",
+    "79519ffd2a89004464d6"
+   ],
    "scenarios": [],
-   "equivalence_hypothesis": null,
-   "error": "Gemini request failed (other): [Errno -3] Temporary failure in name resolution"
+   "equivalence_hypothesis": "No input record values in accounts, xrefs, tcatbals, or transactions can cause CLOSE TCATBAL-FILE to fail with a non-00 file status once the file was opened and used normally, and on normal status 00 the CLOSE paragraph modifies no state used before GOBACK while the COBOL runtime flushes and closes TCATBAL-FILE at program termination.",
+   "equivalence_votes": 2
   },
   "S079": {
    "mutant": "S079",
-   "status": "gemini_unavailable",
-   "rounds": 1,
-   "requests": [],
+   "status": "unresolved",
+   "rounds": 2,
+   "requests": [
+    "70084256f4393aef0180",
+    "aa3705a51a4f552f7a26"
+   ],
    "scenarios": [],
-   "equivalence_hypothesis": null,
-   "error": "Gemini request failed (other): [Errno -3] Temporary failure in name resolution"
+   "equivalence_hypothesis": "Equivalent for two independent reasons: (1) Unreachable: 2000-POST-TRANSACTION only executes after 1500-B-LOOKUP-ACCT successfully reads the account record with key XREF-ACCT-ID, and ACCT-ID is unchanged before REWRITE FD-ACCTFILE-REC FROM ACCOUNT-RECORD at line 554, so INVALID KEY cannot occur. (2) Dead store: WS-VALIDATION-FAIL-REASON is not read after line 211 before being reset to 0 on line 208 for the next transaction or ignored at EOF, so writing 109 to WS-VALIDATION-FAIL-REASON cannot affect DALYREJS, TRANFILE, ACCTFILE, TCATBALF, SYSOUT, or RETURN-CODE.",
+   "equivalence_votes": 2
   }
  },
  "review_decisions": 0,
@@ -3395,7 +3413,7 @@
      "diffs": []
     }
    },
-   "seconds": 5.52
+   "seconds": 5.4
   },
   "R1-unknown-card": {
    "scenario": "R1-unknown-card",
@@ -3912,7 +3930,7 @@
      "diffs": []
     }
    },
-   "seconds": 3.4
+   "seconds": 3.08
   },
   "R1-missing-account": {
    "scenario": "R1-missing-account",
@@ -4472,7 +4490,7 @@
      "diffs": []
     }
    },
-   "seconds": 3.38
+   "seconds": 3.1
   },
   "R1-below-limit-before-expiry": {
    "scenario": "R1-below-limit-before-expiry",
@@ -5351,7 +5369,7 @@
      "diffs": []
     }
    },
-   "seconds": 3.29
+   "seconds": 3.22
   },
   "R1-below-limit-on-expiry": {
    "scenario": "R1-below-limit-on-expiry",
@@ -6249,7 +6267,7 @@
      "diffs": []
     }
    },
-   "seconds": 3.34
+   "seconds": 3.15
   },
   "R1-below-limit-after-expiry": {
    "scenario": "R1-below-limit-after-expiry",
@@ -6854,7 +6872,7 @@
      "diffs": []
     }
    },
-   "seconds": 3.32
+   "seconds": 3.24
   },
   "R1-at-limit-before-expiry": {
    "scenario": "R1-at-limit-before-expiry",
@@ -7752,7 +7770,7 @@
      "diffs": []
     }
    },
-   "seconds": 3.3
+   "seconds": 3.14
   },
   "R1-at-limit-on-expiry": {
    "scenario": "R1-at-limit-on-expiry",
@@ -8669,7 +8687,7 @@
      "diffs": []
     }
    },
-   "seconds": 3.51
+   "seconds": 3.32
   },
   "R1-at-limit-after-expiry": {
    "scenario": "R1-at-limit-after-expiry",
@@ -9274,7 +9292,7 @@
      "diffs": []
     }
    },
-   "seconds": 2.6
+   "seconds": 2.61
   },
   "R1-above-limit-before-expiry": {
    "scenario": "R1-above-limit-before-expiry",
@@ -9924,7 +9942,7 @@
      "diffs": []
     }
    },
-   "seconds": 2.67
+   "seconds": 2.64
   },
   "R1-above-limit-on-expiry": {
    "scenario": "R1-above-limit-on-expiry",
@@ -10581,7 +10599,7 @@
      "diffs": []
     }
    },
-   "seconds": 2.57
+   "seconds": 2.51
   },
   "R1-above-limit-after-expiry": {
    "scenario": "R1-above-limit-after-expiry",
@@ -11157,7 +11175,7 @@
      "diffs": []
     }
    },
-   "seconds": 2.61
+   "seconds": 2.57
   },
   "R3-positive-amount": {
    "scenario": "R3-positive-amount",
@@ -12036,7 +12054,7 @@
      "diffs": []
     }
    },
-   "seconds": 2.54
+   "seconds": 2.5
   },
   "R3-negative-amount": {
    "scenario": "R3-negative-amount",
@@ -12889,7 +12907,7 @@
      "diffs": []
     }
    },
-   "seconds": 2.56
+   "seconds": 2.48
   },
   "R3-zero-amount": {
    "scenario": "R3-zero-amount",
@@ -13647,7 +13665,7 @@
      "diffs": []
     }
    },
-   "seconds": 2.45
+   "seconds": 2.42
   },
   "R4-max-positive": {
    "scenario": "R4-max-positive",
@@ -14526,7 +14544,7 @@
      "diffs": []
     }
    },
-   "seconds": 1.41
+   "seconds": 1.46
   },
   "R4-max-negative": {
    "scenario": "R4-max-negative",
@@ -15379,7 +15397,7 @@
      "diffs": []
     }
    },
-   "seconds": 1.59
+   "seconds": 1.56
   },
   "R5-existing-category": {
    "scenario": "R5-existing-category",
@@ -16258,7 +16276,7 @@
      "diffs": []
     }
    },
-   "seconds": 1.52
+   "seconds": 1.49
   },
   "R5-new-category": {
    "scenario": "R5-new-category",
@@ -17127,7 +17145,7 @@
      "diffs": []
     }
    },
-   "seconds": 1.56
+   "seconds": 1.52
   },
   "R6-random-batch": {
    "scenario": "R6-random-batch",
@@ -18218,7 +18236,7 @@
      "diffs": []
     }
    },
-   "seconds": 1.57
+   "seconds": 1.52
   },
   "B-1-2": {
    "scenario": "B-1-2",
@@ -19314,7 +19332,7 @@
      "diffs": []
     }
    },
-   "seconds": 1.56
+   "seconds": 1.5
   },
   "B-1-3": {
    "scenario": "B-1-3",
@@ -20498,7 +20516,7 @@
      "diffs": []
     }
    },
-   "seconds": 1.57
+   "seconds": 1.46
   },
   "B-2-2": {
    "scenario": "B-2-2",
@@ -21576,7 +21594,7 @@
      "diffs": []
     }
    },
-   "seconds": 1.58
+   "seconds": 1.46
   },
   "B-3-2": {
    "scenario": "B-3-2",
@@ -22677,7 +22695,7 @@
      "diffs": []
     }
    },
-   "seconds": 1.03
+   "seconds": 0.84
   },
   "B-4-2": {
    "scenario": "B-4-2",
@@ -23808,7 +23826,7 @@
      "diffs": []
     }
    },
-   "seconds": 0.68
+   "seconds": 0.62
   },
   "B-4-3": {
    "scenario": "B-4-3",
@@ -24927,7 +24945,7 @@
      "diffs": []
     }
    },
-   "seconds": 0.62
+   "seconds": 0.61
   },
   "G-M17-r1-1": {
    "scenario": "G-M17-r1-1",
@@ -25577,8 +25595,8 @@
      "diffs": []
     }
    },
-   "seconds": 0.62
+   "seconds": 0.56
   }
  },
- "wall_time_s": 8.7
+ "wall_time_s": 8.4
 }
